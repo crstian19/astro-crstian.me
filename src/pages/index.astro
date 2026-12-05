@@ -11,10 +11,7 @@ import { formatDate } from "@lib/utils";
 import { getLatestPosts } from "@lib/blog";
 import { withGithubStats } from "@lib/github";
 import { withCardLogos } from "@lib/logos";
-import { profileSources } from "@lib/portrait";
-
-const profileImages = profileSources();
-const selectedImage = profileImages[Math.floor(Math.random() * profileImages.length)];
+import { HERO_PORTRAIT } from "@lib/portrait";
 
 // Most starred first, newest first on a tie.
 const projects = (
@@ -74,7 +71,7 @@ const posts = await getLatestPosts(3);
         </div>
       </div>
       <div class="hero-in profile-slot mx-auto lg:mr-0" style="--i:5">
-        <MatrixPortrait source={selectedImage} alt="Cristian Gutiérrez" />
+        <MatrixPortrait source={HERO_PORTRAIT} contrast alt="Cristian Gutiérrez" />
       </div>
     </div>
     <a href="#projects" aria-label="Scroll down" class="scroll-cue absolute bottom-8 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground hover:text-foreground transition-colors">

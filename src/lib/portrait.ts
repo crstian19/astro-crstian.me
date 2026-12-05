@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import sharp from "sharp";
 
 // Sparse → dense: drawn on a black canvas, so bright pixels get the dense glyphs.
@@ -35,20 +35,14 @@ const resolve = (p: string) => (p.startsWith("/") && existsSync(`public${p}`) ? 
 
 type FileSource = string | { bg: string; fg: string };
 
-/**
- * The hero's portraits: every image in public/assets/profiles plus the
- * background + cut-out pair (also the one on /links). The hero picks one at
- * build time, and src/pages/portraits/ builds a hover photo for each.
- */
+/** The hero's portrait. */
+export const HERO_PORTRAIT = "/assets/profiles/avatar-yt-ascii.png";
+/** The background + cut-out pair on /links. */
+export const LINKS_PORTRAIT = { bg: "/assets/profiles/bg.webp", fg: "/assets/profiles/no-bg.webp" };
+
+/** Every file-backed portrait; src/pages/portraits/ builds a hover photo for each. */
 export function profileSources(): FileSource[] {
-	const excluded = ["profile.jpg", "nobg-fushimi-noenhance.png", "bg.webp", "no-bg.webp"];
-	return [
-		...readdirSync("public/assets/profiles")
-			.filter((f) => /\.(jpg|jpeg|png|webp)$/i.test(f) && !excluded.includes(f))
-			.map((f) => `/assets/profiles/${f}`),
-		{ bg: "/assets/profiles/bg.webp", fg: "/assets/profiles/no-bg.webp" },
-		"/assets/profiles/profile.jpg",
-	];
+	return [HERO_PORTRAIT, LINKS_PORTRAIT];
 }
 
 /** Stable id of a file source, the name of its hover photo. */
