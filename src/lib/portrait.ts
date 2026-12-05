@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import sharp from "sharp";
 
 // Sparse → dense: drawn on a black canvas, so bright pixels get the dense glyphs.
@@ -35,20 +35,31 @@ const resolve = (p: string) => (p.startsWith("/") && existsSync(`public${p}`) ? 
 
 type FileSource = string | { bg: string; fg: string };
 
+export type HeroPortrait = {
+	/** Image the ASCII grid is built from. */
+	src: string;
+	/** Hover photo, when `src` is not fit to show as is; built from `src` otherwise. */
+	photo?: string;
+};
+
 /**
- * The hero's portraits: every image in public/assets/profiles plus the
- * background + cut-out pair (also the one on /links). The hero picks one at
- * build time, and src/pages/portraits/ builds a hover photo for each.
+ * The hero's portraits, already ASCII art on black, cropped so the head sits in
+ * the middle of the circle. The hero picks one at build time. They are drawn
+ * with contrast stretching, or their thin glyphs come out dim once resampled.
+ * avatar-yt-web's glyphs are so thin that its grid source is levelled and
+ * thickened, so it keeps a clean copy for the hover.
  */
+export const HERO_PORTRAITS: HeroPortrait[] = [
+	{ src: "/assets/profiles/avatar-yt-ascii.png" },
+	{ src: "/assets/profiles/avatar-yt-web-grid.png", photo: "/assets/profiles/avatar-yt-web-photo.webp" },
+	{ src: "/assets/profiles/comm-day-ascii.png" },
+];
+/** The background + cut-out pair on /links. */
+export const LINKS_PORTRAIT = { bg: "/assets/profiles/bg.webp", fg: "/assets/profiles/no-bg.webp" };
+
+/** Every file-backed portrait; src/pages/portraits/ builds a hover photo for each. */
 export function profileSources(): FileSource[] {
-	const excluded = ["profile.jpg", "nobg-fushimi-noenhance.png", "bg.webp", "no-bg.webp"];
-	return [
-		...readdirSync("public/assets/profiles")
-			.filter((f) => /\.(jpg|jpeg|png|webp)$/i.test(f) && !excluded.includes(f))
-			.map((f) => `/assets/profiles/${f}`),
-		{ bg: "/assets/profiles/bg.webp", fg: "/assets/profiles/no-bg.webp" },
-		"/assets/profiles/profile.jpg",
-	];
+	return [...HERO_PORTRAITS.filter((p) => !p.photo).map((p) => p.src), LINKS_PORTRAIT];
 }
 
 /** Stable id of a file source, the name of its hover photo. */
