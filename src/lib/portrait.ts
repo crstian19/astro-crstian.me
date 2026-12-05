@@ -35,14 +35,31 @@ const resolve = (p: string) => (p.startsWith("/") && existsSync(`public${p}`) ? 
 
 type FileSource = string | { bg: string; fg: string };
 
-/** The hero's portrait. */
-export const HERO_PORTRAIT = "/assets/profiles/avatar-yt-ascii.png";
+export type HeroPortrait = {
+	/** Image the ASCII grid is built from. */
+	src: string;
+	/** Hover photo, when `src` is not fit to show as is; built from `src` otherwise. */
+	photo?: string;
+};
+
+/**
+ * The hero's portraits, already ASCII art on black, cropped so the head sits in
+ * the middle of the circle. The hero picks one at build time. They are drawn
+ * with contrast stretching, or their thin glyphs come out dim once resampled.
+ * avatar-yt-web's glyphs are so thin that its grid source is levelled and
+ * thickened, so it keeps a clean copy for the hover.
+ */
+export const HERO_PORTRAITS: HeroPortrait[] = [
+	{ src: "/assets/profiles/avatar-yt-ascii.png" },
+	{ src: "/assets/profiles/avatar-yt-web-grid.png", photo: "/assets/profiles/avatar-yt-web-photo.webp" },
+	{ src: "/assets/profiles/comm-day-ascii.png" },
+];
 /** The background + cut-out pair on /links. */
 export const LINKS_PORTRAIT = { bg: "/assets/profiles/bg.webp", fg: "/assets/profiles/no-bg.webp" };
 
 /** Every file-backed portrait; src/pages/portraits/ builds a hover photo for each. */
 export function profileSources(): FileSource[] {
-	return [HERO_PORTRAIT, LINKS_PORTRAIT];
+	return [...HERO_PORTRAITS.filter((p) => !p.photo).map((p) => p.src), LINKS_PORTRAIT];
 }
 
 /** Stable id of a file source, the name of its hover photo. */
