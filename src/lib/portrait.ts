@@ -44,7 +44,7 @@ export type HeroPortrait = {
 
 /**
  * The hero's portraits, already ASCII art on black, cropped so the head sits in
- * the middle of the circle. The hero picks one at build time. They are drawn
+ * the middle of the circle. The hero ships them all and the browser keeps one at random per visit. They are drawn
  * with contrast stretching, or their thin glyphs come out dim once resampled.
  * avatar-yt-web's glyphs are so thin that its grid source is levelled and
  * thickened, so it keeps a clean copy for the hover.
