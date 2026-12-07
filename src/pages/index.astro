@@ -13,8 +13,6 @@ import { withGithubStats } from "@lib/github";
 import { withCardLogos } from "@lib/logos";
 import { HERO_PORTRAITS } from "@lib/portrait";
 
-const portrait = HERO_PORTRAITS[Math.floor(Math.random() * HERO_PORTRAITS.length)];
-
 // Most starred first, newest first on a tie.
 const projects = (
   await withCardLogos(await withGithubStats((await getCollection("projects")).filter((project) => !project.data.draft)))
@@ -73,7 +71,21 @@ const posts = await getLatestPosts(3);
         </div>
       </div>
       <div class="hero-in profile-slot mx-auto lg:mr-0" style="--i:5">
-        <MatrixPortrait source={portrait.src} photo={portrait.photo} contrast alt="Cristian Gutiérrez" />
+        {/* The page is static, so every portrait ships and the browser picks one per visit. */}
+        {HERO_PORTRAITS.map((portrait, i) => (
+          <div data-hero-portrait hidden={i > 0}>
+            <MatrixPortrait source={portrait.src} photo={portrait.photo} contrast alt="Cristian Gutiérrez" />
+          </div>
+        ))}
+        <script is:inline>
+          // Runs while the page parses, before MatrixPortrait's module script mounts the grids:
+          // keep one portrait at random and drop the rest. Without JS the first one stays.
+          (() => {
+            const all = document.querySelectorAll("[data-hero-portrait]");
+            const keep = Math.floor(Math.random() * all.length);
+            all.forEach((el, i) => (i === keep ? el.removeAttribute("hidden") : el.remove()));
+          })();
+        </script>
       </div>
     </div>
     <a href="#projects" aria-label="Scroll down" class="scroll-cue absolute bottom-8 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground hover:text-foreground transition-colors">
