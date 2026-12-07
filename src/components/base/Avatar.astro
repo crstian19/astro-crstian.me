@@ -64,6 +64,8 @@ const eyes = [
 </style>
 
 <script>
+  import { onMotionChange, reducedMotion } from '@lib/motion'
+
   // Gaze limits in the drawing's units (an eye is 80 wide): how far each eye
   // can shift from its rest position in each direction.
   const REACH = { left: 28, right: 28, up: 34, down: 26 }
@@ -79,7 +81,6 @@ const eyes = [
 
   type Point = { x: number; y: number }
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const offsets = new WeakMap<SVGGElement, Point>()
   let pointer: Point | null = null
   let lastPointerMove = 0
@@ -135,7 +136,7 @@ const eyes = [
   }
 
   function wake() {
-    if (!frame) frame = requestAnimationFrame(tick)
+    if (!frame && !reducedMotion()) frame = requestAnimationFrame(tick)
   }
 
   // Idle gaze: quick jumps to a random point, a pause, and now and then back to
@@ -143,7 +144,7 @@ const eyes = [
   function scheduleGlance() {
     setTimeout(
       () => {
-        if (!document.hidden && isIdle(performance.now())) {
+        if (!document.hidden && !reducedMotion() && isIdle(performance.now())) {
           if (Math.random() < 0.3) {
             idleGaze = { x: 0, y: 0 }
           } else {
@@ -173,7 +174,7 @@ const eyes = [
   function scheduleBlink() {
     setTimeout(
       () => {
-        if (!document.hidden) {
+        if (!document.hidden && !reducedMotion()) {
           blink()
           if (Math.random() < 0.2) setTimeout(blink, 260)
         }
@@ -183,21 +184,32 @@ const eyes = [
     )
   }
 
-  if (!reducedMotion) {
-    window.addEventListener(
-      'pointermove',
-      (event) => {
-        pointer = { x: event.clientX, y: event.clientY }
-        lastPointerMove = performance.now()
-        wake()
-      },
-      { passive: true }
-    )
-    // Scrolling moves the eyes relative to a still cursor.
-    window.addEventListener('scroll', wake, { passive: true })
-    // New pages from the client router bring fresh eyes; point them at the cursor too.
-    document.addEventListener('astro:page-load', wake)
-    scheduleGlance()
-    scheduleBlink()
-  }
+  window.addEventListener(
+    'pointermove',
+    (event) => {
+      pointer = { x: event.clientX, y: event.clientY }
+      lastPointerMove = performance.now()
+      wake()
+    },
+    { passive: true }
+  )
+  // Scrolling moves the eyes relative to a still cursor.
+  window.addEventListener('scroll', wake, { passive: true })
+  // New pages from the client router bring fresh eyes; point them at the cursor too.
+  document.addEventListener('astro:page-load', wake)
+  // The glance and blink timers keep running and skip their turn while motion is off.
+  scheduleGlance()
+  scheduleBlink()
+
+  // Motion off: the eyes go back to rest and stay there.
+  onMotionChange((reduced) => {
+    if (!reduced) return wake()
+    cancelAnimationFrame(frame)
+    frame = 0
+    last = 0
+    for (const eye of document.querySelectorAll<SVGGElement>('[data-avatar-eye]')) {
+      offsets.delete(eye)
+      eye.style.transform = ''
+    }
+  })
 </script>

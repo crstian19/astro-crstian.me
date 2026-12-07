@@ -48,6 +48,8 @@ const projects = await withCardLogos(await withGithubStats(
 </style>
 
 <script>
+  import { reducedMotion } from "@lib/motion";
+
   // Newest / Most stars, kept in the URL (?sort=stars) so it can be shared.
   type Sort = "newest" | "stars";
 
@@ -65,8 +67,7 @@ const projects = await withCardLogos(await withGithubStats(
       const stars = (li: HTMLElement) => Number(li.dataset.stars);
       items.sort((a, b) => (sort === "stars" ? stars(b) - stars(a) || date(b) - date(a) : date(b) - date(a)));
       const reorder = () => items.forEach((li) => list.appendChild(li));
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (animate && !reduced && "startViewTransition" in document) (document as any).startViewTransition(reorder);
+      if (animate && !reducedMotion() && "startViewTransition" in document) (document as any).startViewTransition(reorder);
       else reorder();
     };
 

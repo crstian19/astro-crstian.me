@@ -59,7 +59,7 @@
 
     // Wipe direction depends on the target theme
     const directionClass = isDark ? 'theme-to-dark' : 'theme-to-light'
-    const useThemeAnimation = window.__themeAnimation !== false
+    const useThemeAnimation = window.__themeAnimation !== false && root.dataset.motion !== 'reduce'
 
     if (useThemeAnimation) {
       root.classList.add('theme-transitioning', directionClass)

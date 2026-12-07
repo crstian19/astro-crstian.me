@@ -11,6 +11,8 @@
 ---
 
 <script>
+  import { reducedMotion } from "@lib/motion";
+
   const CACHE_MS = 3600 * 1000;
   const STALE_BUILD_MS = 12 * 3600 * 1000;
   const buildIsFresh = () => Date.now() - Number(document.documentElement.dataset.built || 0) < STALE_BUILD_MS;
@@ -41,7 +43,6 @@
   }
 
   const format = (n: number) => Intl.NumberFormat("en-US").format(n);
-  const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function animate(el: HTMLElement, from: number, to: number) {
     if (reducedMotion() || from === to) {

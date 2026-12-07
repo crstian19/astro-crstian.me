@@ -250,11 +250,9 @@ const groups = rings.map((ring, i) => ({ label: ring.label, skills: i === 0 ? [C
     color: oklch(var(--muted-foreground));
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .orbit-ring,
-    .orbit-core-body {
-      animation: none;
-    }
+  :global(html[data-motion="reduce"]) .orbit-ring,
+  :global(html[data-motion="reduce"]) .orbit-core-body {
+    animation: none;
   }
 </style>
 

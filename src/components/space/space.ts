@@ -34,6 +34,8 @@ export interface Space {
 	setStars(on: boolean): void;
 	/** Twinkling stars (the original look) or steady ones that never seem to blink. */
 	setTwinkle(on: boolean): void;
+	/** Reduced motion: a still sky, no drift, parallax, scroll dolly or shooting stars. */
+	setReducedMotion(on: boolean): void;
 	destroy(): void;
 }
 
@@ -326,8 +328,7 @@ function buildStars(): BufferGeometry {
 	return geometry;
 }
 
-export function createSpace(container: HTMLElement): Space {
-	const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export function createSpace(container: HTMLElement, reducedMotion: boolean): Space {
 	const renderer = new WebGLRenderer({ antialias: false, alpha: false, powerPreference: "low-power" });
 	renderer.autoClear = false;
 
@@ -338,7 +339,7 @@ export function createSpace(container: HTMLElement): Space {
 	const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
 	const glRenderer = String(gl.getParameter(debugInfo ? debugInfo.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? "");
 	const softwareGL = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(glRenderer);
-	const still = reducedMotion || softwareGL;
+	let still = reducedMotion || softwareGL;
 	// Software rendering also gets fewer pixels: even one frame of the nebula is slow there.
 	const pixelRatio = softwareGL ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
 	renderer.setPixelRatio(pixelRatio);
@@ -494,7 +495,11 @@ export function createSpace(container: HTMLElement): Space {
 		nebulaFrame = 0;
 		meteorMaterial.uniforms.uResolution.value = px;
 	}
-	const resizeObserver = new ResizeObserver(resize);
+	// A still sky is only drawn on demand, so it repaints itself after a resize.
+	const resizeObserver = new ResizeObserver(() => {
+		resize();
+		if (still) render(performance.now());
+	});
 	resizeObserver.observe(container);
 	resize();
 
@@ -573,17 +578,8 @@ export function createSpace(container: HTMLElement): Space {
 	}
 	document.addEventListener("visibilitychange", onVisibility);
 
-	if (still) {
-		render(performance.now());
-		// Re-render a still frame on resize / theme change.
-		resizeObserver.disconnect();
-		new ResizeObserver(() => {
-			resize();
-			render(performance.now());
-		}).observe(container);
-	} else {
-		start();
-	}
+	if (still) render(performance.now());
+	else start();
 
 	return {
 		setTheme(theme) {
@@ -610,6 +606,19 @@ export function createSpace(container: HTMLElement): Space {
 		setStars(on) {
 			showStars = on;
 			if (still) render(performance.now());
+		},
+		setReducedMotion(on) {
+			if (softwareGL || still === on) return;
+			still = on;
+			if (on) {
+				stop();
+				current = null; // drop a shooting star caught mid-flight
+				render(performance.now());
+			} else {
+				// The clock kept running while still: wait the usual gap before the next shooting star.
+				nextMeteorAt = (performance.now() - startTime) / 1000 + 4 + Math.random() * 8;
+				start();
+			}
 		},
 		destroy() {
 			stop();

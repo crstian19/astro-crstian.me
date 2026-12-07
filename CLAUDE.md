@@ -76,6 +76,10 @@ The `blog` collection is declared but has no `src/content/blog/` directory (the 
 
 Class-based dark mode on `<html>`, three states (light / dark / system) persisted in `localStorage.theme` by `src/scripts/theme.js` (the blog's script, with its wipe transition). The three.js sky is the background on both themes: OLED black in dark mode, near-white in light mode. three.js loads after the page, when idle; without a GPU (software WebGL, as in PageSpeed Insights) it isn't loaded and a still CSS sky (`.static-sky`) takes its place.
 
+### Reduced Motion
+
+`<html data-motion="reduce|full">` is set before the first paint by `src/scripts/motion.js` (inlined in the `<head>`): the OS `prefers-reduced-motion` setting, unless the visitor overrides it with the motion button in the header (`MotionToggle.astro`, stored in `localStorage.motion`). Styles use `html[data-motion="reduce"]` or Tailwind's `motion-safe:` / `motion-reduce:` (redefined on that attribute in `global.css`); scripts use `reducedMotion()` and `onMotionChange()` from `src/lib/motion.ts`, and stop or restart their loops live. `bun run build` fails if anything else reads `prefers-reduced-motion` (`scripts/check-motion.ts`).
+
 ### External Services
 
 - Blog is external at `https://blog.crstian.me/` (not in this repo)

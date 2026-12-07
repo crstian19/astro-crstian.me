@@ -9,7 +9,7 @@
 		"dev": "astro dev",
 		"dev:network": "astro dev --host",
 		"start": "astro dev",
-		"build": "astro check && astro build",
+		"build": "astro check && bun scripts/check-motion.ts && astro build",
 		"preview": "astro preview",
 		"preview:network": "astro dev --host",
 		"astro": "astro",
