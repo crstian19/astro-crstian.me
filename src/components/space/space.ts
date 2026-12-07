@@ -506,14 +506,20 @@ export function createSpace(container: HTMLElement, reducedMotion: boolean): Spa
 	// --- Loop
 	let frame = 0;
 	let running = false;
-	const startTime = performance.now();
+	let startTime = performance.now();
+	// A still sky is repainted on demand (resize, theme, a page swap). Each repaint
+	// must draw the same frame: the clock stops at stillAt and the camera stops
+	// following the pointer and the scroll, or every navigation would shift the stars.
+	let stillAt = startTime;
 
 	function render(now: number) {
-		const time = (now - startTime) / 1000;
-		const ease = 0.04;
-		smooth.x += (pointer.x - smooth.x) * ease;
-		smooth.y += (pointer.y - smooth.y) * ease;
-		smooth.scroll += (scrollProgress() - smooth.scroll) * 0.06;
+		const time = ((still ? stillAt : now) - startTime) / 1000;
+		if (!still) {
+			const ease = 0.04;
+			smooth.x += (pointer.x - smooth.x) * ease;
+			smooth.y += (pointer.y - smooth.y) * ease;
+			smooth.scroll += (scrollProgress() - smooth.scroll) * 0.06;
+		}
 
 		nebulaMaterial.uniforms.uTime.value = time;
 		nebulaMaterial.uniforms.uPointer.value = [smooth.x, -smooth.y];
@@ -611,11 +617,13 @@ export function createSpace(container: HTMLElement, reducedMotion: boolean): Spa
 			if (softwareGL || still === on) return;
 			still = on;
 			if (on) {
+				stillAt = performance.now();
 				stop();
 				current = null; // drop a shooting star caught mid-flight
 				render(performance.now());
 			} else {
-				// The clock kept running while still: wait the usual gap before the next shooting star.
+				// Resume the clock where it stopped, then wait the usual gap before the next shooting star.
+				startTime += performance.now() - stillAt;
 				nextMeteorAt = (performance.now() - startTime) / 1000 + 4 + Math.random() * 8;
 				start();
 			}
