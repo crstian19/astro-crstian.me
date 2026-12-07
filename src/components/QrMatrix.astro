@@ -109,11 +109,9 @@ for (let y = 0; y < N; y++) {
     transition: none !important;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .qr-card,
-    .qr-card rect {
-      transition: none !important;
-    }
+  :global(html[data-motion="reduce"]) .qr-card,
+  :global(html[data-motion="reduce"]) .qr-card rect {
+    transition: none !important;
   }
 </style>
 

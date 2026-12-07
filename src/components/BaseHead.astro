@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import { Font } from "astro:assets";
 import themeScript from "../scripts/theme.js?raw";
+import motionScript from "../scripts/motion.js?raw";
 import fontsScript from "../scripts/fonts.js?raw";
 
 interface Props {
@@ -74,6 +75,7 @@ const { title, description, image = "/og-image.jpg" } = Astro.props;
 <!-- Global Scripts -->
 <!-- Inline so the theme is set before the first paint, without a render-blocking request -->
 <script is:inline set:html={themeScript} />
+<script is:inline set:html={motionScript} />
 <script>
   import "../scripts/animate";
 </script>

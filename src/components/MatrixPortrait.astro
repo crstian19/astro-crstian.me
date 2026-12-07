@@ -118,6 +118,8 @@ const discRadius = shape === "circle" ? "9999px" : `${((radius * 100) / imageAsp
 </style>
 
 <script>
+  import { onMotionChange, reducedMotion } from "@lib/motion";
+
   type Data = {
     cols: number;
     rows: number;
@@ -184,7 +186,7 @@ const discRadius = shape === "circle" ? "9999px" : `${((radius * 100) / imageAsp
     const haloLayer = root.querySelector<HTMLCanvasElement>('[data-layer="halo"]')!;
     const disc = root.querySelector<HTMLElement>(".matrix-disc")!;
     const ctx = canvas.getContext("2d")!;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let reduced = reducedMotion();
 
     // Width / height of the image area, in units where its half-height is 1.
     const aspect = (cols * CELL_ASPECT) / rows;
@@ -507,7 +509,7 @@ const discRadius = shape === "circle" ? "9999px" : `${((radius * 100) / imageAsp
     resize();
     new ResizeObserver(() => {
       resize();
-      if (reducedMotion) drawStill();
+      if (reduced) drawStill();
     }).observe(root);
 
     // Load the real image the first time someone reaches for it.
@@ -523,12 +525,8 @@ const discRadius = shape === "circle" ? "9999px" : `${((radius * 100) / imageAsp
       if (window.matchMedia("(hover: none)").matches) disc.classList.toggle("revealed");
     });
 
-    if (reducedMotion) {
-      drawStill();
-      return;
-    }
-
-    seed();
+    if (reduced) drawStill();
+    else seed();
     let raf = 0;
     let last = 0;
     let visible = false;
@@ -542,7 +540,7 @@ const discRadius = shape === "circle" ? "9999px" : `${((radius * 100) / imageAsp
     }
 
     const start = () => {
-      if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop);
+      if (!reduced && !raf && visible && !document.hidden) raf = requestAnimationFrame(loop);
     };
     const stop = () => {
       cancelAnimationFrame(raf);
@@ -557,6 +555,18 @@ const discRadius = shape === "circle" ? "9999px" : `${((radius * 100) / imageAsp
       else stop();
     }).observe(root);
     document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
+
+    // Switched off mid-rain: the image completes at once. Back on: it goes on
+    // flickering from there, without raining in again.
+    onMotionChange((on) => {
+      reduced = on;
+      if (on) {
+        stop();
+        drawStill();
+      } else {
+        start();
+      }
+    });
   }
 
   // Set up each portrait only when it comes near the screen: building the grid

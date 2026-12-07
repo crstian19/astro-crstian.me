@@ -11,8 +11,11 @@
 </div>
 
 <script>
+  import { onMotionChange, reducedMotion } from "@lib/motion";
+  import type { Space } from "./space";
+
   type Theme = "dark" | "light";
-  type Background = { setTheme(theme: Theme): void; setStars(on: boolean): void; setTwinkle(on: boolean): void };
+  type Background = Pick<Space, "setTheme" | "setStars" | "setTwinkle" | "setReducedMotion">;
 
   let bg: Background | null = null;
   let loading = false;
@@ -48,7 +51,7 @@
     }
 
     const { createSpace } = await import("./space");
-    bg = createSpace(container);
+    bg = createSpace(container, reducedMotion());
     bg.setTheme(theme());
     bg.setStars(stars());
     bg.setTwinkle(twinkle());
@@ -62,6 +65,7 @@
       attributes: true,
       attributeFilter: ["class", "data-stars", "data-twinkle"],
     });
+    onMotionChange((reduced) => bg?.setReducedMotion(reduced));
   }
 
   // three.js is the heaviest download on the page: fetch it once the page has

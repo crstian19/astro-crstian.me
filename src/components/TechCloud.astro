@@ -40,6 +40,8 @@ const { skills } = Astro.props;
 </style>
 
 <script>
+  import { onMotionChange, reducedMotion } from "@lib/motion";
+
   type Point = { x: number; y: number; z: number; key: string };
   type Tween = { fromX: number; fromY: number; toX: number; toY: number; start: number; duration: number };
 
@@ -81,7 +83,7 @@ const { skills } = Astro.props;
     const keys = JSON.parse(root.dataset.techCloud!) as string[];
     const canvas = root.querySelector("canvas")!;
     const ctx = canvas.getContext("2d")!;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let reduced = reducedMotion();
     const isLight = () => !document.documentElement.classList.contains("dark");
 
     // Fibonacci sphere, unit radius.
@@ -99,7 +101,7 @@ const { skills } = Astro.props;
     const reloadSprites = () =>
       loadSprites(keys, (spritesLight = isLight())).then((s) => {
         sprites = s;
-        if (reducedMotion) draw();
+        if (reduced) draw();
       });
     reloadSprites();
     new MutationObserver(() => isLight() !== spritesLight && reloadSprites()).observe(document.documentElement, {
@@ -260,19 +262,16 @@ const { skills } = Astro.props;
       const key = (e as CustomEvent<string | null>).detail;
       highlighted = key;
       if (key) turnTo(key);
-      if (reducedMotion) draw();
+      if (reduced) draw();
     });
 
     resize();
     new ResizeObserver(() => {
       resize();
-      if (reducedMotion) draw();
+      if (reduced) draw();
     }).observe(root);
 
-    if (reducedMotion) {
-      draw();
-      return;
-    }
+    if (reduced) draw();
 
     let frame = 0;
     let visible = false;
@@ -282,7 +281,7 @@ const { skills } = Astro.props;
       frame = requestAnimationFrame(loop);
     };
     const start = () => {
-      if (!frame && visible && !document.hidden) frame = requestAnimationFrame(loop);
+      if (!reduced && !frame && visible && !document.hidden) frame = requestAnimationFrame(loop);
     };
     const stop = () => {
       cancelAnimationFrame(frame);
@@ -294,6 +293,15 @@ const { skills } = Astro.props;
       else stop();
     }).observe(root);
     document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
+    onMotionChange((on) => {
+      reduced = on;
+      if (on) {
+        stop();
+        draw();
+      } else {
+        start();
+      }
+    });
   }
 
   // Mount when the cloud comes near: it fetches /stack.svg (~58 KB) and

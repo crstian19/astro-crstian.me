@@ -4,6 +4,9 @@
 @plugin "@iconify/tailwind4";
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* motion-safe: / motion-reduce: follow <html data-motion> (the OS setting or the header's motion button), not just the media query. */
+@custom-variant motion-safe (&:where(html:not([data-motion="reduce"]), html:not([data-motion="reduce"]) *));
+@custom-variant motion-reduce (&:where(html[data-motion="reduce"], html[data-motion="reduce"] *));
 
 /* Colours are oklch "L C H" triplets defined below, the same tokens as
    blog.crstian.me, so both sites share one palette. */
@@ -301,8 +304,10 @@
   transform: translateY(0);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .gradient-text {
+/* Reduced motion: the OS setting or the header's motion button (src/scripts/motion.js). */
+html[data-motion="reduce"] {
+  .gradient-text,
+  .hero-in {
     animation: none;
   }
   .animate {
@@ -310,8 +315,11 @@
     transform: none;
     transition: none;
   }
-  .hero-in {
-    animation: none;
+  /* Page changes through the client router cut instead of sliding. */
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation: none !important;
   }
 }
 
