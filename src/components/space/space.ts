@@ -469,6 +469,23 @@ export function createSpace(container: HTMLElement, reducedMotion: boolean): Spa
 	// --- Input
 	const pointer = { x: 0, y: 0 };
 	const smooth = { x: 0, y: 0, scroll: 0 };
+	// The scroll flight is one journey across the whole site: a new page starts
+	// where the last one left the camera, and scrolling it flies on from there.
+	// travel = base + this page's scroll progress; base is reset on each page load.
+	let base = 0;
+	let swapping = false;
+	function onBeforeSwap() {
+		swapping = true; // hold the camera while the old page goes and the new one scrolls to its place
+	}
+	function onPageLoad() {
+		base = smooth.scroll - scrollProgress();
+		swapping = false;
+	}
+	document.addEventListener("astro:before-swap", onBeforeSwap);
+	document.addEventListener("astro:page-load", onPageLoad);
+	// The camera flies over the same stretch as on a single page: travel 0 → 1
+	// flies forward, 1 → 2 back, and so on. The first page looks as before.
+	const bounce = (t: number) => 1 - Math.abs(1 - (((t % 2) + 2) % 2));
 	function onPointer(e: PointerEvent) {
 		pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
 		pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
@@ -518,18 +535,18 @@ export function createSpace(container: HTMLElement, reducedMotion: boolean): Spa
 			const ease = 0.04;
 			smooth.x += (pointer.x - smooth.x) * ease;
 			smooth.y += (pointer.y - smooth.y) * ease;
-			smooth.scroll += (scrollProgress() - smooth.scroll) * 0.06;
+			if (!swapping) smooth.scroll += (base + scrollProgress() - smooth.scroll) * 0.06;
 		}
 
 		nebulaMaterial.uniforms.uTime.value = time;
 		nebulaMaterial.uniforms.uPointer.value = [smooth.x, -smooth.y];
-		nebulaMaterial.uniforms.uScroll.value = smooth.scroll;
+		nebulaMaterial.uniforms.uScroll.value = bounce(smooth.scroll);
 		starMaterial.uniforms.uTime.value = time;
 
 		// Camera: a slow drift, mouse parallax and a dolly forward as you scroll.
 		camera.position.x = smooth.x * 18 + Math.sin(time * 0.05) * 6;
-		camera.position.y = -smooth.y * 12 + smooth.scroll * 30;
-		camera.position.z = -smooth.scroll * 160;
+		camera.position.y = -smooth.y * 12 + bounce(smooth.scroll) * 30;
+		camera.position.z = -bounce(smooth.scroll) * 160;
 		camera.lookAt(camera.position.x * 0.5, camera.position.y * 0.5, camera.position.z - 500);
 		stars.rotation.z = time * 0.004;
 
@@ -630,6 +647,8 @@ export function createSpace(container: HTMLElement, reducedMotion: boolean): Spa
 		},
 		destroy() {
 			stop();
+			document.removeEventListener("astro:before-swap", onBeforeSwap);
+			document.removeEventListener("astro:page-load", onPageLoad);
 			resizeObserver.disconnect();
 			window.removeEventListener("pointermove", onPointer);
 			document.removeEventListener("visibilitychange", onVisibility);
