@@ -4,7 +4,15 @@
 /** Whether animations should stay still. */
 export const reducedMotion = () => document.documentElement.dataset.motion === "reduce";
 
-/** Runs `callback` whenever the visitor or the OS switches motion on or off. */
-export function onMotionChange(callback: (reduced: boolean) => void) {
-  document.addEventListener("motion:change", () => callback(reducedMotion()));
+/**
+ * Runs `callback` whenever the visitor or the OS switches motion on or off.
+ * With an `owner`, the listener goes away once that element has left the page
+ * (the client router keeps `document` across navigations).
+ */
+export function onMotionChange(callback: (reduced: boolean) => void, owner?: Element) {
+	const listener = () => {
+		if (owner && !owner.isConnected) return document.removeEventListener("motion:change", listener);
+		callback(reducedMotion());
+	};
+	document.addEventListener("motion:change", listener);
 }

@@ -305,8 +305,9 @@
 }
 
 /* Reduced motion: the OS setting or the header's motion button (src/scripts/motion.js). */
-html[data-motion="reduce"] {
-  .gradient-text,
+html[data-motion="reduce"],
+html[data-motion-resumed] {
+  /* Entrances; turned back on mid-page (data-motion-resumed), they stay done instead of replaying. */
   .hero-in {
     animation: none;
   }
@@ -314,6 +315,11 @@ html[data-motion="reduce"] {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+}
+html[data-motion="reduce"] {
+  .gradient-text {
+    animation: none;
   }
   /* Page changes through the client router cut instead of sliding. */
   &::view-transition-group(*),

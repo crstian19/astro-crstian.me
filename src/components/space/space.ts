@@ -615,6 +615,8 @@ export function createSpace(container: HTMLElement, reducedMotion: boolean): Spa
 				current = null; // drop a shooting star caught mid-flight
 				render(performance.now());
 			} else {
+				// The clock kept running while still: wait the usual gap before the next shooting star.
+				nextMeteorAt = (performance.now() - startTime) / 1000 + 4 + Math.random() * 8;
 				start();
 			}
 		},

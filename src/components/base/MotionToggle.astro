@@ -24,10 +24,7 @@
       <circle cx="12" cy="7.5" r="0.5" fill="currentColor" />
     </svg>
   </button>
-  <span id="motion-tip" role="tooltip" class="motion-tip">
-    <span data-when="full">Feeling dizzy? Turn off motion</span>
-    <span data-when="reduce">Motion is off. Turn it back on</span>
-  </span>
+  <span id="motion-tip" role="tooltip" class="motion-tip">Feeling dizzy? Turn off motion</span>
 </div>
 
 <style>
@@ -82,14 +79,6 @@
     opacity: 1;
     visibility: visible;
   }
-
-  .motion-tip [data-when] {
-    display: none;
-  }
-  :global(html:not([data-motion="reduce"])) .motion-tip [data-when="full"],
-  :global(html[data-motion="reduce"]) .motion-tip [data-when="reduce"] {
-    display: inline;
-  }
 </style>
 
 <script>
@@ -102,10 +91,14 @@
   type Motion = { set(pref: "reduce" | "full"): void };
   const motion = () => (window as unknown as { __motion?: Motion }).__motion;
 
+  const TIP = { full: "Feeling dizzy? Turn off motion", reduce: "Motion is off. Turn it back on" };
+
   function sync() {
+    const reduced = reducedMotion();
     document.querySelectorAll<HTMLButtonElement>(".motion-toggle").forEach((button) => {
-      button.setAttribute("aria-pressed", String(reducedMotion()));
+      button.setAttribute("aria-pressed", String(reduced));
     });
+    document.querySelectorAll<HTMLElement>(".motion-tip").forEach((tip) => (tip.textContent = reduced ? TIP.reduce : TIP.full));
   }
 
   function hideHint() {
@@ -114,9 +107,17 @@
 
   // First visit only, and not for people whose OS already turns motion off.
   function showHintOnce() {
-    if (localStorage.getItem(HINT_KEY) || reducedMotion()) return;
-    localStorage.setItem(HINT_KEY, "seen");
+    const seen = () => {
+      try {
+        return localStorage.getItem(HINT_KEY) !== null;
+      } catch {
+        return true; // no storage, no way to show it only once: skip it
+      }
+    };
+    if (seen() || reducedMotion()) return;
     setTimeout(() => {
+      if (seen() || reducedMotion()) return;
+      localStorage.setItem(HINT_KEY, "seen");
       document.querySelectorAll<HTMLElement>(".motion-tip").forEach((tip) => (tip.dataset.hint = ""));
       setTimeout(hideHint, HINT_FOR_MS);
     }, HINT_DELAY_MS);
