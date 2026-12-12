@@ -19,11 +19,14 @@ const allProjects = await withCardLogos(
   await withGithubStats((await getCollection("projects")).filter((project) => !project.data.draft)),
 );
 // The first three featured projects (`featured: <n>` in the frontmatter) lead
-// the section; every other project follows in a compact list, newest first.
+// the section; the four newest of the rest follow in a compact list, and a
+// button leads to /projects for the full list.
 const projects = featuredProjects(allProjects).slice(0, 3);
 const moreProjects = allProjects
   .filter((project) => !projects.includes(project))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 4);
+const projectCount = allProjects.length;
 
 const posts = await getLatestPosts(3);
 ---
@@ -98,7 +101,7 @@ const posts = await getLatestPosts(3);
 
   <!-- Projects -->
   <section id="projects" class="frame py-20 sm:py-28 scroll-mt-20">
-    <SectionHeading index="01" label="Launches" title="Projects" sub="The ones I would show you first, and everything else below. All of them are open source." href="/projects" linkText="All projects" />
+    <SectionHeading index="01" label="Launches" title="Projects" sub="The ones I would show you first, then the latest of the rest. All of them are open source." />
     <div class="grid gap-4 lg:grid-cols-3 lg:grid-rows-2">
       {projects.map((project, i) => (
         <div class={i === 0 ? "lg:col-span-2 lg:row-span-2" : ""}>
@@ -116,6 +119,12 @@ const posts = await getLatestPosts(3);
         </ul>
       </div>
     )}
+    <div class="mt-8 flex justify-center">
+      <a href="/projects" class="btn-ghost btn-more !px-5 !py-2.5 bg-background/30 backdrop-blur-sm">
+        <span class="btn-more-label">Show all {projectCount} projects</span>
+        <span class="btn-more-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
   </section>
 
   {
@@ -167,6 +176,67 @@ const posts = await getLatestPosts(3);
 </PageLayout>
 
 <style>
+  /* "Show all projects": brand glow, a shine that crosses it once and the
+     label in the name's gradient on hover. */
+  .btn-more {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s,
+      transform 0.3s;
+  }
+  .btn-more::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 30%, oklch(var(--foreground) / 0.14) 50%, transparent 70%);
+    transform: translateX(-120%);
+  }
+  .btn-more-label {
+    background: linear-gradient(100deg, oklch(var(--brand-2)), oklch(var(--brand)), oklch(var(--brand-3)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: currentColor;
+  }
+  .btn-more-arrow {
+    display: inline-block;
+    transition:
+      transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+      color 0.3s;
+  }
+  .btn-more:hover,
+  .btn-more:focus-visible {
+    border-color: oklch(var(--primary) / 0.5);
+    box-shadow: 0 10px 40px -12px oklch(var(--brand) / 0.8);
+    transform: translateY(-2px);
+  }
+  .btn-more:hover .btn-more-label,
+  .btn-more:focus-visible .btn-more-label {
+    -webkit-text-fill-color: transparent;
+  }
+  .btn-more:hover .btn-more-arrow,
+  .btn-more:focus-visible .btn-more-arrow {
+    color: oklch(var(--brand-3));
+    transform: translateX(4px);
+  }
+  .btn-more:hover::before,
+  .btn-more:focus-visible::before {
+    transform: translateX(120%);
+    transition: transform 0.7s ease;
+  }
+  :global(html[data-motion="reduce"]) .btn-more,
+  :global(html[data-motion="reduce"]) .btn-more:hover,
+  :global(html[data-motion="reduce"]) .btn-more:focus-visible,
+  :global(html[data-motion="reduce"]) .btn-more:hover .btn-more-arrow {
+    transform: none;
+  }
+  :global(html[data-motion="reduce"]) .btn-more::before {
+    display: none;
+  }
+
   .profile-slot {
     width: min(480px, 100%);
   }
