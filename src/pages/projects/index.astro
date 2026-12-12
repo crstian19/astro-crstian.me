@@ -3,37 +3,54 @@ import { getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import PageTitle from "@components/base/PageTitle.astro";
 import ArrowCard from "@components/ArrowCard";
+import ProjectRow from "@components/ProjectRow.astro";
 import { PROJECTS } from "@consts";
 import { withGithubStats } from "@lib/github";
 import { withCardLogos } from "@lib/logos";
+import { featuredProjects } from "@lib/projects";
 
 const projects = await withCardLogos(await withGithubStats(
 	(await getCollection("projects"))
 		.filter((project) => !project.data.draft)
 		.sort((a, b) => b.data.date.getTime() - a.data.date.getTime()),
 ));
+const featured = featuredProjects(projects);
 ---
 
 <PageLayout title={PROJECTS.TITLE} description={PROJECTS.DESCRIPTION}>
-  <PageTitle eyebrow="Launches" title={PROJECTS.TITLE} introduce="Tools, side projects and experiments. Most of them are open source." />
-  <div class="animate frame pb-10" data-project-list data-sort="newest">
+  <PageTitle eyebrow="Launches" title={PROJECTS.TITLE} introduce="Tools, side projects and experiments. All of them are open source." />
+  {
+    featured.length > 0 && (
+      <section class="animate frame pb-14" aria-labelledby="featured-heading">
+        <h2 id="featured-heading" class="display text-2xl sm:text-3xl mb-6">Featured</h2>
+        <ul class="grid gap-4 sm:grid-cols-2">
+          {featured.map((project) => (
+            <li style={`view-transition-name: project-${project.id}`}>
+              <ArrowCard entry={project} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  <section class="animate frame pb-10" data-project-list data-sort="newest" aria-labelledby="all-heading">
     <div class="mb-6 flex items-center justify-between gap-4">
-      <p class="font-mono text-xs text-muted-foreground">{projects.length} projects</p>
+      <h2 id="all-heading" class="display text-2xl sm:text-3xl">All projects <span class="ml-1 font-mono text-xs font-normal tracking-normal text-muted-foreground">{projects.length}</span></h2>
       <div class="sort-switch flex rounded-full border border-foreground/10 bg-background/40 backdrop-blur-sm p-1 font-mono text-xs" role="group" aria-label="Sort projects">
         <button type="button" data-set-sort="newest" class="rounded-full px-3 py-1 transition-colors">Newest</button>
         <button type="button" data-set-sort="stars" class="rounded-full px-3 py-1 transition-colors">Most stars</button>
       </div>
     </div>
-    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul class="flex flex-col gap-2">
       {
         projects.map((project) => (
-          <li data-date={project.data.date.getTime()} data-stars={project.data.stars} style={`view-transition-name: project-${project.id}`}>
-            <ArrowCard entry={project} />
+          <li data-date={project.data.date.getTime()} data-stars={project.data.stars} style={`view-transition-name: project-row-${project.id}`}>
+            <ProjectRow entry={project} />
           </li>
         ))
       }
     </ul>
-  </div>
+  </section>
 </PageLayout>
 
 <style>

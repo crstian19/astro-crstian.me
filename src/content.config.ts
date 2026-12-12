@@ -25,6 +25,8 @@ const projects = defineCollection({
 			date: z.coerce.date(),
 			tags: z.array(z.string()),
 			draft: z.boolean().optional(),
+			// Position in the featured projects (1 first); unset means not featured.
+			featured: z.number().int().positive().optional(),
 			demoUrl: z.string().optional(),
 			repoUrl: z.string().optional(),
 			// Card logo, built with `bun run logo <slug>` (scripts/project-logo.ts).

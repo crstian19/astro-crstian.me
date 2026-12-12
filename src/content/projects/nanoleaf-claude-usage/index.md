@@ -3,6 +3,7 @@ title: "nanoleaf-claude-usage"
 summary: "Your Claude Code usage, on a wall of Nanoleaf panels. Each panel lights up as you spend the session, and the whole shape turns into a rainbow while Claude works"
 date: "Sep 09 2026"
 draft: false
+featured: 4
 tags:
 - Go
 - CLI
