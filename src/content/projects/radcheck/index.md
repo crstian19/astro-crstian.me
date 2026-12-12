@@ -3,6 +3,7 @@ title: "radcheck"
 summary: "Small local LLM that reviews Spanish radiology reports before they are signed and flags internal inconsistencies, like a linter for reports"
 date: "Nov 01 2026"
 draft: false
+featured: 2
 tags:
 - Python
 - PyTorch

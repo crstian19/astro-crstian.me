@@ -3,6 +3,7 @@ import PageLayout from "@layouts/PageLayout.astro";
 import SectionHeading from "@components/base/SectionHeading.astro";
 import TechOrbit from "@components/TechOrbit.astro";
 import ArrowCard from "@components/ArrowCard";
+import ProjectRow from "@components/ProjectRow.astro";
 import MatrixPortrait from "@components/MatrixPortrait.astro";
 import charmander from "../assets/connect/charmander.webp";
 import { SITE, SOCIALS } from "@consts";
@@ -11,17 +12,18 @@ import { formatDate } from "@lib/utils";
 import { getLatestPosts } from "@lib/blog";
 import { withGithubStats } from "@lib/github";
 import { withCardLogos } from "@lib/logos";
+import { featuredProjects } from "@lib/projects";
 import { HERO_PORTRAITS } from "@lib/portrait";
 
-// Most starred first, newest first on a tie.
-const projects = (
-  await withCardLogos(await withGithubStats((await getCollection("projects")).filter((project) => !project.data.draft)))
-)
-  .sort(
-    (a, b) =>
-      (b.data.stars ?? 0) - (a.data.stars ?? 0) || b.data.date.valueOf() - a.data.date.valueOf(),
-  )
-  .slice(0, 3);
+const allProjects = await withCardLogos(
+  await withGithubStats((await getCollection("projects")).filter((project) => !project.data.draft)),
+);
+// The first three featured projects (`featured: <n>` in the frontmatter) lead
+// the section; every other project follows in a compact list, newest first.
+const projects = featuredProjects(allProjects).slice(0, 3);
+const moreProjects = allProjects
+  .filter((project) => !projects.includes(project))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
 const posts = await getLatestPosts(3);
 ---
@@ -96,7 +98,7 @@ const posts = await getLatestPosts(3);
 
   <!-- Projects -->
   <section id="projects" class="frame py-20 sm:py-28 scroll-mt-20">
-    <SectionHeading index="01" label="Launches" title="Projects" sub="Recent things I have built. Most of them are open source." href="/projects" linkText="All projects" />
+    <SectionHeading index="01" label="Launches" title="Projects" sub="The ones I would show you first, and everything else below. All of them are open source." href="/projects" linkText="All projects" />
     <div class="grid gap-4 lg:grid-cols-3 lg:grid-rows-2">
       {projects.map((project, i) => (
         <div class={i === 0 ? "lg:col-span-2 lg:row-span-2" : ""}>
@@ -104,6 +106,16 @@ const posts = await getLatestPosts(3);
         </div>
       ))}
     </div>
+    {moreProjects.length > 0 && (
+      <div class="mt-12">
+        <h3 class="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">More projects</h3>
+        <ul class="flex flex-col gap-2">
+          {moreProjects.map((project) => (
+            <li><ProjectRow entry={project} /></li>
+          ))}
+        </ul>
+      </div>
+    )}
   </section>
 
   {

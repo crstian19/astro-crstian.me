@@ -3,6 +3,7 @@ title: "herdr-focus-resume"
 summary: "Herdr plugin that resumes each coding agent pane when you focus it, not all at once after a server restart"
 date: "Nov 23 2026"
 draft: false
+featured: 3
 tags:
 - Go
 - Herdr

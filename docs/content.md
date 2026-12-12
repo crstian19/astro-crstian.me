@@ -16,9 +16,10 @@ Each project is a folder: `src/content/projects/<slug>/index.md`, plus its `logo
 |---|---|---|
 | `title` | yes | Card and page title |
 | `summary` | yes | One sentence for the card |
-| `date` | yes | Release date, e.g. `"Mar 12 2026"`; the cards sort by it |
+| `date` | yes | Release date, e.g. `"Mar 12 2026"`; the "All projects" list sorts by it |
 | `tags` | yes | List of strings, shown as tags |
 | `draft` | no | `true` hides it everywhere |
+| `featured` | no | Position among the featured projects (`1` first). Featured projects lead `/projects` and fill the home section; leave it out for the rest |
 | `repoUrl` | no | GitHub repo; enables stars and forks and the GitHub link |
 | `demoUrl` | no | Website link, shown as "Website" |
 | `logo` | no | `./logo.webp`, written by the logo script below |
