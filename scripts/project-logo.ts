@@ -8,7 +8,7 @@
  *
  * The background is made transparent, the logo is trimmed and centred on a
  * small square, and `logo: ./logo.webp` is added to the frontmatter if missing.
- * Cards show it in grayscale and in colour on hover (src/components/ArrowCard.tsx).
+ * Cards show it in grayscale and in colour on hover (src/components/ArrowCard.svelte).
  *
  * Backgrounds:
  * - transparent logos are kept as they are;
