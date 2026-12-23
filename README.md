@@ -18,7 +18,7 @@ Everything floats over a three.js sky (nebula, Milky Way band, twinkling stars, 
 | Layer | Choice |
 |---|---|
 | Framework | [Astro](https://astro.build) 7, static output |
-| Islands | SolidJS (cards, search), Svelte 5 (CKAD card) |
+| Islands | Svelte 5 (cards, search, CKAD card) |
 | Styling | Tailwind CSS 4 (`@tailwindcss/vite`, configured in `src/styles/global.css`) with the blog's oklch tokens; Iconify icons through `@iconify/tailwind4` |
 | Fonts | Geist, Lexend and Geist Mono, self-hosted through the Astro Fonts API (same as the blog) |
 | Background | three.js (`src/components/space/`) |
@@ -50,7 +50,7 @@ src/
 │   ├── MatrixPortrait.astro   matrix-rain ASCII portrait with the glyph halo
 │   ├── TechCloud.astro        icon cloud of the stack
 │   ├── TechOrbit.astro        3D orbit of the stack, with the legend
-│   └── ArrowCard.tsx          project card
+│   └── ArrowCard.svelte       project card
 ├── content/          work/, projects/<slug>/index.md, legal/
 ├── lib/              portrait.ts (ASCII frames), github.ts (stars, forks, pulls), blog.ts (blog RSS)
 ├── assets/fonts/     the three variable fonts (Fonts API)

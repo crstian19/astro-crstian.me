@@ -10,13 +10,10 @@
       "@styles/*": ["src/styles/*"],
       "@consts": ["src/consts.ts"],
       "@types": ["src/types.ts"]
-    },
-    "jsx": "preserve",
-    "jsxImportSource": "solid-js"
+    }
   },
   "include": [
     "src/**/*.ts",
-    "src/**/*.tsx",
     "src/**/*.astro"
   ],
   "exclude": [

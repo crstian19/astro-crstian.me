@@ -37,7 +37,7 @@ flowchart LR
 | `/work` | `src/pages/work/index.astro` | One section per role, sticky dates, skills per role |
 | `/projects` | `src/pages/projects/index.astro` | Static grid; Newest / Most stars sort (`?sort=stars`) |
 | `/projects/<slug>` | `src/pages/projects/[...slug].astro` | Logo, metadata and the project's markdown |
-| `/search` | `src/pages/search/index.astro` | Fuse.js search over the projects (SolidJS island) |
+| `/search` | `src/pages/search/index.astro` | Fuse.js search over the projects (Svelte island) |
 | `/legal/<slug>` | `src/pages/legal/[...slug].astro` | Terms and privacy |
 | `/rss.xml` | `src/pages/rss.xml.ts` | Feed of the site's own collections |
 

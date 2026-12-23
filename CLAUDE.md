@@ -27,13 +27,13 @@ When fixing CSS visual effects (3D transforms, masks, filters, holographic effec
 
 ## Architecture
 
-Astro 7 static site with SolidJS and Svelte 5 island components, styled after the blog (blog.crstian.me) and laid out full screen over a three.js sky. Tailwind CSS 4 (`@tailwindcss/vite`, configured in `src/styles/global.css`: there is no tailwind.config) with the blog's oklch tokens and class-based dark mode. Fonts through the Astro Fonts API (`fonts` in `astro.config.mjs`). The woff2 files are subsets of `src/assets/fonts/source/` (rebuild them with `python3 scripts/subset-fonts.py` after adding copy with new characters), and on a first visit `src/scripts/fonts.js` holds the downloads until the page has loaded. The full picture is in [docs/architecture.md](docs/architecture.md); adding content in [docs/content.md](docs/content.md); hosting and archiving in [docs/deployment.md](docs/deployment.md).
+Astro 7 static site with Svelte 5 island components, styled after the blog (blog.crstian.me) and laid out full screen over a three.js sky. Tailwind CSS 4 (`@tailwindcss/vite`, configured in `src/styles/global.css`: there is no tailwind.config) with the blog's oklch tokens and class-based dark mode. Fonts through the Astro Fonts API (`fonts` in `astro.config.mjs`). The woff2 files are subsets of `src/assets/fonts/source/` (rebuild them with `python3 scripts/subset-fonts.py` after adding copy with new characters), and on a first visit `src/scripts/fonts.js` holds the downloads until the page has loaded. The full picture is in [docs/architecture.md](docs/architecture.md); adding content in [docs/content.md](docs/content.md); hosting and archiving in [docs/deployment.md](docs/deployment.md).
 
 ### Key Directories
 
 - `src/pages/` — File-based routing (index, work, projects, search, legal/[slug], projects/[slug], 404)
 - `src/content/` — Content collections: `work/` (flat .md), `projects/` (nested `{slug}/index.md`), `legal/`
-- `src/components/` — Mix of `.astro`, `.tsx` (SolidJS), and `.svelte` components
+- `src/components/` — Mix of `.astro` and `.svelte` components
 - `src/layouts/` — `PageLayout.astro` (base), `ArticleTopLayout`/`ArticleBottomLayout` (content pages)
 - `src/components/space/` — three.js sky (`SpaceBackground.astro`, `space.ts`)
 - `src/styles/global.css` — design tokens and shared classes (`.frame`, `.panel`, `.eyebrow`, `.pill`, `.tag`, `.project-logo`)
@@ -68,8 +68,7 @@ The `blog` collection is declared but has no `src/content/blog/` directory (the 
 
 ### Interactive Components
 
-- SolidJS (`.tsx`): `ArrowCard` (project card), `Search` (Fuse.js fuzzy search)
-- Svelte: `CKADCard` (certification card with CSS effects, in `src/components/ckad-card/`)
+- Svelte: `ArrowCard` (project card), `Search` (Fuse.js fuzzy search), `CKADCard` (certification card with CSS effects, in `src/components/ckad-card/`)
 - Plain Astro + client scripts: `MatrixPortrait` (matrix-rain ASCII portrait with a Glyph Matrix halo), `TechCloud` (icon cloud) and `TechOrbit` (3D orbit + legend), `GithubCounts`, `ScrollProgress`, the `/projects` sort
 
 ### Theme System
@@ -88,7 +87,7 @@ Class-based dark mode on `<html>`, three states (light / dark / system) persiste
 
 ### TypeScript
 
-Strict mode (`astro/tsconfigs/strict`). JSX import source is `solid-js`.
+Strict mode (`astro/tsconfigs/strict`).
 
 ## Performance
 
