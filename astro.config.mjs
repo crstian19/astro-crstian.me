@@ -10,7 +10,8 @@ export default defineConfig({
   compressHTML: true,
   // Inline the CSS (about 24 KiB): no render-blocking stylesheet requests.
   build: { inlineStylesheets: "always" },
-  integrations: [sitemap(), svelte()],
+  // The wrapped is plain HTML in public/, so the sitemap can't find it on its own.
+  integrations: [sitemap({ customPages: ["https://crstian.me/wrapped2026/"] }), svelte()],
   // Self-hosted variable fonts through the Fonts API, as on the blog: Astro
   // emits the @font-face rules with size-adjusted fallbacks (less layout shift)
   // and preloads only what <Font preload /> asks for.
