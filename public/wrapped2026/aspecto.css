@@ -1,0 +1,3 @@
+/* Sale de "aspecto" en datos.json */
+:root{--fondo:#fcfcff;--tinta:#141327;--acento:#653de9;--sobre-acento:#fcfcff;--trazo:#653de9;--raya:color-mix(in srgb, #141327 45%, transparent);--fuente:'Geist', system-ui, sans-serif;--titulos:'Lexend', system-ui, sans-serif;--peso:500;--apretado:-0.04em}
+:root[data-tema="oscuro"]{--fondo:#000000;--tinta:#ededf6;--acento:#9b8eff;--sobre-acento:#000000;--trazo:#9b8eff;--raya:color-mix(in srgb, #ededf6 45%, transparent)}

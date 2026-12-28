@@ -91,3 +91,7 @@ The body is a bullet list of what the job involved. The newest role is marked "C
 ## Writing style
 
 English, no em dashes (use a colon, comma or full stop; en dash only in date ranges).
+
+## Year in review (`/wrapped2026/`)
+
+`public/wrapped2026/` is a finished static page (plain HTML, CSS and JS, no build step), made with [mi-wrapped](https://github.com/borjaperfra/mi-wrapped). It is generated outside this repo, so don't edit it by hand: change the source, build it and copy it in again. It is listed in the sitemap through `customPages` in `astro.config.mjs`.
