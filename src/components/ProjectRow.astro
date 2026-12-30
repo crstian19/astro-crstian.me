@@ -34,7 +34,7 @@ const logo = entry.cardLogo;
         class="project-logo size-10 shrink-0 object-contain"
       />
     ) : (
-      <span class:list={[project.icon, "size-8 shrink-0 text-muted-foreground"]} aria-hidden="true" />
+      <span class="flex size-10 shrink-0 items-center justify-center" aria-hidden="true"><span class:list={[project.icon, "size-8 text-muted-foreground transition-colors group-hover:text-primary"]} /></span>
     )
   }
 
