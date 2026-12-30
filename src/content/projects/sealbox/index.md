@@ -3,6 +3,7 @@ title: "sealbox"
 summary: "Self-hosted one-time secret sharing with end-to-end encryption: the link opens exactly once, and secret requests use post-quantum hybrid encryption"
 date: "Dec 16 2026"
 draft: false
+featured: 1
 tags:
 - Go
 - SvelteKit

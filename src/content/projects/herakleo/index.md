@@ -3,7 +3,7 @@ title: "Herakleo"
 summary: "Fast IPTV player for Linux, Windows and macOS that opens M3U and Xtream Codes lists and plays them in mpv or VLC"
 date: "Oct 28 2026"
 draft: false
-featured: 1
+featured: 2
 tags:
 - Go
 - Wails
