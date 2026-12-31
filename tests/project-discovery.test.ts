@@ -43,6 +43,18 @@ test("sky limits drawing on fast displays and skips missed frames", () => {
 	}
 });
 
+test("sky draws every frame of a 60 Hz screen, with timestamps rounded to 1 ms", () => {
+	for (const hz of [59.94, 60]) {
+		let deadline = 0;
+		let skipped = 0;
+		for (let frame = 0; frame < hz * 60; frame++) {
+			const next = nextSkyFrame(Math.round(frame * 1000 / hz), deadline, 1440);
+			if (next === null) skipped++;
+			else deadline = next;
+		}
+		expect(skipped).toBe(0);
+	}
+});
 
 test("isolating a hub removes unrelated nodes and edges without changing the full graph", () => {
 	const projects = ["a", "b", "c"].map(id => ({ id, commits: 1, releases: 0 }));
