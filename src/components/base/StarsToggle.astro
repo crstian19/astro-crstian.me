@@ -1,0 +1,58 @@
+---
+/**
+ * Hides and shows the stars of the sky (shooting stars included); the glows
+ * stay. The state lives in src/scripts/stars.js. Pages without stars
+ * (<PageLayout stars={false}>) don't show the button: it would do nothing.
+ */
+---
+
+<div class="stars-toggle-wrap header-tip-wrap relative flex items-center">
+  <button
+    type="button"
+    class="stars-toggle relative size-5 flex items-center justify-center cursor-pointer text-foreground/70 hover:text-foreground transition-transform hover:scale-105 active:scale-90"
+    aria-pressed="false"
+    aria-label="Hide stars"
+    aria-describedby="stars-tip"
+  >
+    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z" />
+      <path class="slash" d="M4 4l16 16" />
+    </svg>
+  </button>
+  <span id="stars-tip" role="tooltip" class="stars-tip header-tip">Turn off the stars</span>
+</div>
+
+<style>
+  .stars-toggle[aria-pressed="true"] {
+    color: oklch(var(--brand));
+  }
+  .stars-toggle:not([aria-pressed="true"]) .slash {
+    display: none;
+  }
+  :global(html[data-stars="off"]) .stars-toggle-wrap {
+    display: none;
+  }
+</style>
+
+<script>
+  type Stars = { hidden(): boolean; set(hide: boolean): void };
+  const stars = () => (window as unknown as { __stars?: Stars }).__stars;
+
+  function sync() {
+    const hidden = !!stars()?.hidden();
+    document.querySelectorAll(".stars-toggle").forEach((button) => button.setAttribute("aria-pressed", String(hidden)));
+    document.querySelectorAll(".stars-tip").forEach((tip) => (tip.textContent = hidden ? "Turn on the stars" : "Turn off the stars"));
+  }
+
+  function init() {
+    sync();
+    document.querySelectorAll<HTMLButtonElement>(".stars-toggle:not([data-bound])").forEach((button) => {
+      button.dataset.bound = "1";
+      button.addEventListener("click", () => stars()?.set(!stars()?.hidden()));
+    });
+  }
+
+  init();
+  document.addEventListener("stars:change", sync);
+  document.addEventListener("astro:page-load", init);
+</script>

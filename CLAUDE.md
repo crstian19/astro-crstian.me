@@ -79,6 +79,10 @@ Class-based dark mode on `<html>`, three states (light / dark / system) persiste
 
 `<html data-motion="reduce|full">` is set before the first paint by `src/scripts/motion.js` (inlined in the `<head>`): the OS `prefers-reduced-motion` setting, unless the visitor overrides it with the motion button in the header (`MotionToggle.astro`, stored in `localStorage.motion`). Styles use `html[data-motion="reduce"]` or Tailwind's `motion-safe:` / `motion-reduce:` (redefined on that attribute in `global.css`); scripts use `reducedMotion()` and `onMotionChange()` from `src/lib/motion.ts`, and stop or restart their loops live. `bun run build` fails if anything else reads `prefers-reduced-motion` (`scripts/check-motion.ts`).
 
+### Stars
+
+The stars button in the header (`StarsToggle.astro`) hides the sky's stars on every page: `src/scripts/stars.js`, inlined in the `<head>`, keeps the choice in `localStorage.stars` and sets `<html data-hide-stars>`. Pages that never have stars use `<PageLayout stars={false}>` (`data-stars="off"`) and don't show the button.
+
 ### External Services
 
 - Blog is external at `https://blog.crstian.me/` (not in this repo)
