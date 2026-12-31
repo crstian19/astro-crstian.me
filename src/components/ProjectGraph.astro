@@ -244,17 +244,20 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
   .stage[data-dragging] .ball {
     cursor: grabbing;
   }
+  /* Plain discs: #111 is the background some logos bring (sealbox), so it blends in. */
   .project-node .ball {
-    border: 1px solid oklch(var(--foreground) / 0.28);
-    background: oklch(var(--background));
-    background-image: radial-gradient(circle at 32% 26%, oklch(var(--brand) / 0.32), oklch(var(--brand) / 0.12) 65%);
+    border: 1px solid oklch(var(--foreground) / 0.12);
+    background: #111;
+    box-shadow: 0 10px 30px -10px oklch(0% 0 0 / 0.8);
+  }
+  :global(html:not(.dark)) .project-node .ball {
+    background: #fff;
+    box-shadow: 0 10px 24px -12px oklch(30% 0.05 285 / 0.35);
   }
   .project-node.lit .ball {
     border-color: oklch(var(--primary) / 0.6);
   }
-  .project-node:hover .ball,
-  .project-node:focus-visible .ball,
-  .project-node[data-held] .ball {
+  .stage .project-node:is(:hover, :focus-visible, [data-held]) .ball {
     border-color: oklch(var(--primary));
     box-shadow: 0 0 40px -6px oklch(var(--brand) / 0.8);
   }
