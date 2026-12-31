@@ -39,11 +39,9 @@
   const stars = () => (window as unknown as { __stars?: Stars }).__stars;
 
   function sync() {
-    const hidden = !!stars()?.hidden();
-    document.querySelectorAll(".stars-toggle").forEach((button) => {
-      button.setAttribute("aria-pressed", String(!hidden));
-      button.setAttribute("aria-label", hidden ? "Show stars" : "Hide stars");
-    });
+    const hidden = stars()?.hidden() ?? true;
+    // The name stays "Show stars": pressed or not already says whether they are on.
+    document.querySelectorAll(".stars-toggle").forEach((button) => button.setAttribute("aria-pressed", String(!hidden)));
     document.querySelectorAll(".stars-tip").forEach((tip) => (tip.textContent = hidden ? "Turn on the stars" : "Turn off the stars"));
   }
 
