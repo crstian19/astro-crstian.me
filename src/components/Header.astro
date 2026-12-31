@@ -10,7 +10,7 @@ import { cn } from "@lib/utils";
 const path = Astro.url.pathname.replace(/\/$/, "");
 ---
 
-<header id="site-header" class="fixed inset-x-0 top-0 z-50 transition-all duration-300">
+<header id="site-header" class="fixed inset-x-0 top-0 z-50 motion-safe:transition-shadow duration-300">
   <div class="flex items-center justify-between gap-2 max-[359px]:gap-1 sm:gap-4 px-2 sm:px-8 lg:px-10 h-16 sm:h-20">
     <!-- The avatar's alt names the link (the name is hidden on small screens); the visible name repeats it, so it's hidden from assistive tech. -->
     <a href="/" class="flex items-center gap-3 select-none shrink-0">
@@ -137,7 +137,7 @@ const path = Astro.url.pathname.replace(/\/$/, "");
   }
 
   #site-header.scrolled {
-    background: oklch(var(--background) / 0.55);
+    background: oklch(var(--background) / 0.97);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     box-shadow: 0 1px 0 0 oklch(var(--border) / 0.6);

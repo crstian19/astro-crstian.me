@@ -22,6 +22,7 @@ const projects = defineCollection({
 		z.object({
 			title: z.string(),
 			summary: z.string(),
+			flow: z.array(z.string()).optional(),
 			date: z.coerce.date(),
 			tags: z.array(z.string()),
 			// What the code is written in, main language first; connects the projects in the graph.

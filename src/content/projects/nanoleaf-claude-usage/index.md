@@ -1,6 +1,6 @@
 ---
 title: "nanoleaf-claude-usage"
-summary: "Your Claude Code usage, on a wall of Nanoleaf panels. Each panel lights up as you spend the session, and the whole shape turns into a rainbow while Claude works"
+summary: "Track Claude Code usage on Nanoleaf light panels."
 date: "Sep 09 2026"
 draft: false
 featured: 4
@@ -22,15 +22,13 @@ releases: 6
 logo: ./logo.webp
 ---
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/crstian19/nanoleaf-claude-usage/main/assets/logo.png" alt="nanoleaf-claude-usage Logo" width="200">
-</p>
+<!-- Source for bun run logo: <img src="https://raw.githubusercontent.com/crstian19/nanoleaf-claude-usage/main/assets/logo.png"> -->
 
 Your Claude Code usage, on a wall of Nanoleaf panels. Each panel owns an equal share of the session allowance and lights up when you spend it, green at the bottom of the shape through to coral at the top. You read the display by counting the lit panels. While Claude works, the whole shape turns into a rainbow.
 
 The display follows the shape you mounted.
 
-## Key Features
+## Features
 
 - **One command setup**: `nanoclaude setup` finds the panels, pairs, writes the config, calibrates and installs the Claude Code hooks
 - **Starts on its own**: Claude Code hooks bring the display up and it shuts down after 20 minutes with no session

@@ -73,3 +73,8 @@ export const THEMES: Theme[] = [
 		projects: ["aceplay", "tesla-dashcam-decrypt-go", "pi-crstian"],
 	},
 ];
+
+export function projectIdsForTopic(name: string, ids: string[]) {
+	const topic = THEMES.find((theme) => theme.name === name);
+	return new Set(topic ? ids.filter((id) => topic.projects.includes(id)) : ids);
+}

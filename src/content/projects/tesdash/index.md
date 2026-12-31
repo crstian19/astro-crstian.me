@@ -1,6 +1,6 @@
 ---
 title: "Tesdash"
-summary: "Self-hosted static dashboard for Tesla's in-car browser: launch streaming, music, sports and more in fullscreen with a single tap"
+summary: "Open apps in fullscreen from the Tesla browser."
 date: "Mar 12 2026"
 draft: false
 tags:
@@ -27,19 +27,13 @@ dockerImage: ghcr.io/crstian19/tesdash
 pulls: 1027
 ---
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/crstian19/tesdash/main/public/logos/tesdash-black.webp" alt="Tesdash Logo" width="400">
-</p>
+<!-- Source for bun run logo: <img src="https://raw.githubusercontent.com/crstian19/tesdash/main/public/logos/tesdash-black.webp"> -->
 
-A self-hosted static dashboard designed for the **Tesla in-car browser**. Launch all your apps in fullscreen with a single tap, with a glassmorphism dark UI built for the touchscreen.
-
-## The problem it solves
-
-Tesla's browser is fully capable but navigating to apps manually is tedious while driving. Tesdash gives you a one-tap launcher where every app opens fullscreen using a YouTube redirect trick built into Tesla's browser.
+Tesla's browser needs a YouTube redirect to open apps in fullscreen. The dashboard uses that behavior for each shortcut.
 
 All configuration lives in a single YAML file, so no code changes are needed to add or reorganize apps.
 
-## Key Features
+## Features
 
 - **Fullscreen launcher**: every app opens fullscreen via the Tesla YouTube redirect
 - **Per-app accent color**: extracted automatically from each app's logo

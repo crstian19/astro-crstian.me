@@ -1,9 +1,10 @@
 ---
 title: "sealbox"
-summary: "Self-hosted one-time secret sharing with end-to-end encryption: the link opens exactly once, and secret requests use post-quantum hybrid encryption"
+summary: "Share a password or file through a link that opens only once."
+flow: ["Browser encrypts", "Server stores", "Recipient opens once"]
 date: "Dec 16 2026"
 draft: false
-featured: 1
+featured: 2
 tags:
 - Go
 - SvelteKit
@@ -25,17 +26,18 @@ pulls: 331
 logo: ./logo.webp
 ---
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/crstian19/sealbox/main/assets/lockup-horizontal-badge.svg" alt="sealbox" width="320">
-</p>
+<!-- Source for bun run logo: <img src="https://raw.githubusercontent.com/crstian19/sealbox/main/assets/lockup-horizontal-badge.svg"> -->
 
-Self-hosted, open-source one-time secret sharing. You paste a secret or drop in a few files, sealbox encrypts them in your browser, and the link opens exactly once before the server burns it. A separate "request a secret" flow uses post-quantum hybrid encryption (X-Wing: ML-KEM-768 + X25519).
+## How the link works
 
-It is before 1.0: the crypto is built from standard pieces, but the protocol that joins them has not been audited by anyone outside the project yet.
+The browser encrypts the secret before it leaves your device. The key stays in the part of the link after `#`, which the browser leaves out of the server request.
 
-## Key Features
+The web client still relies on JavaScript served by the host. The terminal client derives keys locally. For requests, sealbox uses X-Wing (ML-KEM-768 + X25519).
 
-- **End-to-end encrypted**: the key lives in the link's `#fragment` and never reaches the server
+> **No independent audit yet.** The protocol that combines these parts has not been reviewed outside the project. This is a pre-1.0 release.
+
+## Features
+
 - **Branding is in the core**: name, logo, colours and custom CSS, not a paid tier
 - **One Go binary** with the web UI baked in. Valkey or Redis for the secrets, S3 or local disk for the files
 - **Terminal client**: `sealbox-cli` derives every key on your machine, so it does not have to trust the server's JavaScript

@@ -6,8 +6,7 @@ dateEnd: "02/01/2023"
 skills: ["k8s", "docker", "argo", "gitlab-ci"]
 ---
 
-- Negotiate with vendors regarding software services and products.
-- Implement the necessary solutions to meet the needs of the company and its users.
-- Manage the IT team and coordinate the work of the area.
-- Manage GitLab CI and ArgoCD deployments.
-- Migrate on-premise services with Docker to a cloud infrastructure with Kubernetes.
+I led the IT team and moved services from **on-premises Docker to Kubernetes in the cloud**.
+
+- I coordinated the team's work and negotiated software and service agreements with vendors.
+- I managed deployments with GitLab CI and Argo CD.

@@ -33,7 +33,7 @@ const projectCount = allProjects.length;
 const posts = await getLatestPosts(3);
 ---
 
-<PageLayout twinkle title="Home" description={SITE.DESCRIPTION}>
+<PageLayout twinkle title={"SRE / AI Platform Engineer"} description={SITE.DESCRIPTION}>
   <!-- Hero: full viewport, the sky stays visible edge to edge -->
   <section class="relative min-h-[100svh] flex items-center">
     <div class="frame pt-28 pb-24 grid lg:grid-cols-[1.4fr_1fr] items-center gap-12 lg:gap-16">
@@ -43,33 +43,29 @@ const posts = await getLatestPosts(3);
             <span class="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full size-2 bg-emerald-400"></span>
           </span>
-          SRE @ Helmcode · Murcia, Spain
+          Helmcode · Murcia, Spain
         </div>
         <h1 class="hero-in mt-6 display leading-[0.95]" style="--i:1">
           <span class="block text-6xl sm:text-7xl xl:text-8xl">Cristian</span>
           <span class="block text-6xl sm:text-7xl xl:text-8xl gradient-text w-fit pb-2">Gutiérrez</span>
         </h1>
-        <p class="hero-in mt-5 text-xl sm:text-2xl font-light tracking-wide text-muted-foreground" style="--i:2">SRE / AI Platform Engineer</p>
-        <p class="hero-in mt-6 max-w-xl text-base sm:text-lg text-muted-foreground text-pretty leading-relaxed" style="--i:3">
-          I enjoy running infrastructure as an SRE, both at work and at home, where I have three clusters in my homelab. Lately I
-          spend my days on LLM inference: GPUs, vLLM and the platform around it. I try to make every tool I build open source and
-          give back to the community as much as I can 💜
-        </p>
+        <p class="hero-in mt-5 text-xl sm:text-2xl font-medium" style="--i:2">SRE / AI Platform Engineer</p>
+        <div class="hero-in mt-5 max-w-lg text-base sm:text-lg text-muted-foreground text-pretty leading-relaxed space-y-3" style="--i:3">
+          <p>I run Kubernetes in production at Helmcode and build the API that serves language models on our GPUs. I tune vLLM, set up alerts and look after PostgreSQL.</p>
+          <p>At home I run three clusters and build open-source tools.</p>
+        </div>
         <div class="hero-in mt-8 flex flex-wrap items-center gap-3" style="--i:4">
-          <a href="https://blog.crstian.me/" target="_blank" class="btn-primary !px-5 !py-2.5">
-            Read my blog
-            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
-          </a>
-          <a href="/work" class="btn-ghost !px-5 !py-2.5 bg-background/30 backdrop-blur-sm">View my work</a>
-          <div class="flex gap-4 sm:ml-3">
-            {SOCIALS.map((social) => (
+          <a href="/work" class="hit btn-primary !px-5 !py-3">View my work <span aria-hidden="true">&rarr;</span></a>
+          <a href={`mailto:${SITE.EMAIL}`} class="hit btn-ghost !px-5 !py-3 bg-background/30 backdrop-blur-sm">Get in touch</a>
+          <div class="flex gap-5 mt-3 sm:mt-0 sm:ml-3">
+            {SOCIALS.filter((social) => social.NAME !== "Email").map((social) => (
               <a
                 href={social.HREF}
                 target="_blank"
                 rel={social.REL ? `${social.REL} noopener` : "noopener"}
                 aria-label={social.NAME}
                 title={social.NAME}
-                class="group -m-1 p-1 rounded-lg"
+                class="hit group -m-1 p-1 rounded-lg"
               >
                 <span class:list={[social.ICON, "block size-6 text-muted-foreground transition-all duration-300 group-hover:text-primary group-hover:rotate-6"]} aria-hidden="true"></span>
               </a>
@@ -103,7 +99,7 @@ const posts = await getLatestPosts(3);
 
   <!-- Projects -->
   <section id="projects" class="frame py-20 sm:py-28 scroll-mt-20">
-    <SectionHeading index="01" label="Launches" title="Projects" sub="The ones I would show you first, then the latest of the rest. All of them are open source." />
+    <SectionHeading title="Projects" />
     <div class="grid gap-4 lg:grid-cols-3 lg:grid-rows-2">
       {projects.map((project, i) => (
         <div class={i === 0 ? "lg:col-span-2 lg:row-span-2" : ""}>
@@ -132,7 +128,7 @@ const posts = await getLatestPosts(3);
   {
     posts.length > 0 && (
       <section class="frame py-20 sm:py-28">
-        <SectionHeading index="02" label="Transmissions" title="From the blog" sub="Latest posts on blog.crstian.me." href="https://blog.crstian.me/" linkText="Read more" />
+        <SectionHeading title="Blog" href="https://blog.crstian.me/" linkText="Read more" />
         <div class="grid gap-4 md:grid-cols-3">
           {posts.map((post) => (
             <a href={post.link} target="_blank" class="panel group flex flex-col p-6">
@@ -154,16 +150,14 @@ const posts = await getLatestPosts(3);
   {/*
   <!-- Stack -->
   <section class="frame py-20 sm:py-28">
-    <SectionHeading index="03" label="Toolbox" title="Tech & tools" sub="What I work with, day to day and at home." />
+    <SectionHeading title="Tech & tools" sub="What I work with, day to day and at home." />
     <TechOrbit />
   </section>
   */}
 
   <!-- Contact -->
   <section class="frame py-24 sm:py-32 flex flex-col items-center text-center">
-    <p class="eyebrow">03 / Open channel</p>
-    <h2 class="mt-4 display text-5xl sm:text-7xl text-balance">Let's <span class="gradient-text">connect</span></h2>
-    <p class="mt-4 text-muted-foreground max-w-md text-pretty">Reach out by email or on social media. I usually answer faster than my alerts fire.</p>
+    <h2 class="display text-5xl sm:text-7xl gradient-text pb-2">Contact</h2>
     <a href={`mailto:${SITE.EMAIL}`} class="mt-8 display text-2xl sm:text-4xl hover:text-primary transition-colors underline decoration-primary/40 underline-offset-8 hover:decoration-primary">
       {SITE.EMAIL}
     </a>
@@ -172,7 +166,7 @@ const posts = await getLatestPosts(3);
     </div>
     <div class="mt-6 flex flex-wrap justify-center gap-2">
       {SOCIALS.filter((social) => social.NAME !== "Email").map((social) => (
-        <a href={social.HREF} target="_blank" rel={social.REL ? `${social.REL} noopener` : "noopener"} class="pill bg-background/40 backdrop-blur-sm">
+        <a href={social.HREF} target="_blank" rel={social.REL ? `${social.REL} noopener` : "noopener"} class="hit pill bg-background/40 backdrop-blur-sm">
           <span class:list={[social.ICON, "size-4 shrink-0"]} aria-hidden="true"></span>
           <span>{social.NAME}</span>
         </a>

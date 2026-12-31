@@ -1,6 +1,6 @@
 ---
 title: "aire.wurcia"
-summary: "How clean the air in Murcia really is: days above the WHO guideline, the rules the city and the region have missed, and a guided way to file a complaint"
+summary: "See when air pollution in Murcia exceeded WHO guidelines."
 date: "Dec 29 2026"
 draft: false
 tags:
@@ -29,7 +29,7 @@ In 2025 the San Basilio station measured more than 15 µg/m³ of fine particles 
 
 The site is in Spanish, at [aire.wurcia.com](https://aire.wurcia.com).
 
-## Key Features
+## Features
 
 - **One dot per day**: every day of the year against the WHO guideline, back to 2025
 - **Rules and deadlines**: the air quality plans and legal limits, and which of them the city and the region have missed

@@ -1,3 +1,4 @@
+import { nextSkyFrame } from "@lib/sky-frame";
 /**
  * Space background built with three.js.
  *
@@ -579,13 +580,19 @@ export function createSpace(container: HTMLElement, reducedMotion: boolean): Spa
 		if (showStars && current) renderer.render(meteorScene, overlayCamera);
 	}
 
+	let deadline = 0;
 	function loop(now: number) {
-		render(now);
+		const next = nextSkyFrame(now, deadline, width);
+		if (next !== null) {
+			deadline = next;
+			render(now);
+		}
 		frame = requestAnimationFrame(loop);
 	}
 
 	function start() {
 		if (running || still) return;
+		deadline = performance.now();
 		running = true;
 		frame = requestAnimationFrame(loop);
 	}

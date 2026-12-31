@@ -195,7 +195,7 @@
   /* Glass surface that lets the sky through (not .card: the profile/CKAD cards own that name) */
   .panel {
     @apply relative rounded-2xl border transition-all duration-300;
-    border-color: oklch(var(--foreground) / 0.1);
+    border-color: oklch(var(--foreground) / 0.18);
     background: oklch(var(--background) / 0.45);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);

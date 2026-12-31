@@ -9,7 +9,7 @@ import ArticleBottomLayout from "@layouts/ArticleBottomLayout.astro";
 // Create the static projects pages
 export async function getStaticPaths() {
 	const projects = await getCollection("projects");
-	return projects.map((project) => ({
+	return projects.filter(project => !project.data.draft).map((project) => ({
 		params: { slug: project.id.replace(/\/index\.md$/, '').replace(/\.md$/, '') },
 		props: project,
 	}));
@@ -21,7 +21,7 @@ const project = Astro.props;
 const { title, summary } = project.data;
 ---
 
-<PageLayout title={title} description={summary}>
+<PageLayout image={`/social/${project.id}.png`} title={title} description={summary}>
   <TopLayout>
     <div class="animate">
       <ArticleTopLayout entry={project} />

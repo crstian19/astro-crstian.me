@@ -12,6 +12,6 @@ const projects = await withCardLogos(await withActivity(
 ));
 ---
 
-<PageLayout stars={false} title="How my projects connect" description="Every project as a graph with physics: bigger with more commits and releases, tied together by what they have in common.">
+<PageLayout stars={false} title="How my projects connect" description="Explore projects by topic or language. Larger circles represent projects with more commits and releases.">
   <ProjectGraph projects={projects} />
 </PageLayout>

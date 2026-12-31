@@ -19,6 +19,16 @@ const next = items[(index + 1) % items.length];
 ---
 
 <div>
+  {entry.data.flow && (
+    <ol aria-label="How it works" class="panel p-5 mb-8 flex flex-col sm:flex-row gap-3 justify-evenly items-center text-sm font-medium">
+      {entry.data.flow.map((step, index) => (
+        <li class="contents">
+          {index > 0 && <span aria-hidden="true" class="text-primary rotate-90 sm:rotate-0">&rarr;</span>}
+          <span>{step}</span>
+        </li>
+      ))}
+    </ol>
+  )}
   <article class="pb-10">
     <Content />
   </article>

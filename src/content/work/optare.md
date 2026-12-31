@@ -6,21 +6,9 @@ dateEnd: "10/01/2025"
 skills: ["k8s", "aws", "gcp", "azure", "argo", "gitlab-ci", "github-actions", "prometheus", "grafana", "kong"]
 ---
 
-- Managed 30+ Kubernetes clusters across AWS, GCP, Azure, and on-
-premise (k3s/kubeadm), ensuring high availability and disaster
-recovery for client environments.
-- Operational Architecture: Collaborated with cross-functional teams
-to design scalable, secure architectures aligned with business
-requirements.
-- Tooling & Automation: Focused on adoption of OpenTelemetry,
-FluentBit, Loki, and Tempo to centralize logging/tracing, reducing
-incident resolution time.
-- CI/CD: Standardized secure pipeline designs using Gitlab, ArgoCD,
-Jenkins and Github Actions enforcing best practices (Trivy for
-vulnerability scanning, SonarQube for code quality).
-- Observability: Built and maintained monitoring stacks
-(Prometheus/Thanos, Grafana, ELK).
-- Configured and implemented Kong for API gateway functionality
-and load balancing, and Keycloak for robust identity management,
-- Mentorship: Provided technical guidance to junior engineers on
-Kubernetes, Helm, and GitOps workflows.
+I managed **30+ Kubernetes clusters** across AWS, GCP, Azure and on-premises environments. I was responsible for availability and disaster recovery for clients.
+
+- I helped teams bring logs and traces together with OpenTelemetry, Fluent Bit, Loki and Tempo so they could resolve incidents faster.
+- I built monitoring with Prometheus, Thanos, Grafana and ELK. I added Trivy and SonarQube checks to delivery pipelines.
+- I set up Kong for API traffic and load balancing, and Keycloak for identity management.
+- I coached junior engineers on Kubernetes, Helm and GitOps.

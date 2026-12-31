@@ -3,7 +3,7 @@ import type { Site, Page, Links, Socials } from "@types";
 // Global
 export const SITE: Site = {
 	TITLE: "Cristian Gutiérrez",
-	DESCRIPTION: "Cristian Gutiérrez, SRE / AI Platform Engineer. Kubernetes, observability, LLM inference platforms and a homelab with too many clusters.",
+	DESCRIPTION: "Cristian Gutiérrez runs Kubernetes and GPU inference at Helmcode. Explore his work in reliability engineering and his open-source tools.",
 	AUTHOR: "Cristian Gutiérrez",
 	EMAIL: "hello@crstian.me",
 };
@@ -11,19 +11,19 @@ export const SITE: Site = {
 // Work Page
 export const WORK: Page = {
 	TITLE: "Work",
-	DESCRIPTION: "Places I have worked.",
+	DESCRIPTION: "My work at Helmcode, Optare Solutions and Bemyvega, from cloud migrations to running language models on Kubernetes.",
 };
 
 // Projects Page
 export const PROJECTS: Page = {
 	TITLE: "Projects",
-	DESCRIPTION: "Recent projects I have worked on.",
+	DESCRIPTION: "Browse my open-source projects by topic, from Prometheus exporters to local language models and home automation.",
 };
 
 // Search Page
 export const SEARCH: Page = {
 	TITLE: "Search",
-	DESCRIPTION: "Search all posts and projects by keyword.",
+	DESCRIPTION: "Search my open-source projects by name, technology or keyword.",
 };
 
 // Links

@@ -1,6 +1,7 @@
 ---
 title: "radcheck"
-summary: "Small local LLM that reviews Spanish radiology reports before they are signed and flags internal inconsistencies, like a linter for reports"
+summary: "Check Spanish radiology reports for contradictions locally."
+flow: ["Spanish report", "Local model", "JSON error list"]
 date: "Nov 01 2026"
 draft: false
 featured: 3
@@ -24,17 +25,11 @@ releases: 0
 logo: ./logo.webp
 ---
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/crstian19/radcheck/main/docs/img/logo.png" alt="radcheck logo: a ferret in a lab coat with glasses and a radiation badge" width="480">
-</p>
+<!-- Source for bun run logo: <img src="https://raw.githubusercontent.com/crstian19/radcheck/main/docs/img/logo.png"> -->
 
-A small, local LLM that reviews **Spanish radiology reports** before they are signed and flags internal inconsistencies: swapped laterality, inverted negations, implausible measurements and findings missing from the conclusion. Think of it as a **linter for radiology reports**.
+A dictation error can change “right” to “left” or drop a negation. A small model running on site can flag those changes without sending reports to a hosted service.
 
 > **Research preview, not validated by a physician.** A learning project, not a medical device and not for clinical use. It only checks that a report is consistent with itself; it never judges whether a finding is clinically correct.
-
-## Why
-
-Radiologists dictate reports with speech recognition, and small errors slip through ("derecho" instead of "izquierdo", "no se observa" instead of "se observa"). Hospitals cannot send real reports to hosted LLM APIs, so a useful checker has to be **small enough to run on-premises**. Prior work (Sun et al., *Radiology* 2025) showed that fine-tuned open models trained on synthetic errors can beat GPT-4 at this task, in English. radcheck tries the same idea in Spanish with small models.
 
 ## How it works
 

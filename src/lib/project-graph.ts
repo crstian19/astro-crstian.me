@@ -230,3 +230,10 @@ export function createPhysics(graph: Graph, width: number, height: number, label
 
 	return { bodies, links, simulation, resize, show };
 }
+
+/** Keep the original radii when focusing the simulation on one hub. */
+export function graphForHub(graph: Graph, hub: string): Graph {
+	const links = graph.links.filter(link => link.target === hub);
+	const ids = new Set([hub, ...links.map(link => link.source)]);
+	return { nodes: graph.nodes.filter(node => ids.has(node.id)), links };
+}

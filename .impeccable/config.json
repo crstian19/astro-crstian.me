@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/pages/index.astro"
+        ],
+        "createdAt": "2026-12-31T10:54:42.609Z",
+        "reason": "The owner explicitly requested preserving gradients, including the home page project link treatment."
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/styles/global.css"
+        ],
+        "createdAt": "2026-12-31T10:54:42.616Z",
+        "reason": "The owner explicitly requested preserving the site's gradients. This utility defines the shared heading gradient."
+      }
+    ]
+  }
+}

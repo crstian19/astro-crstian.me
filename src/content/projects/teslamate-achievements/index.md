@@ -1,6 +1,6 @@
 ---
 title: "TeslaMate Achievements"
-summary: "Gamification system for TeslaMate that transforms driving data into achievements and interactive statistics"
+summary: "Explore driving milestones from TeslaMate in Grafana."
 date: "Dec 15 2025"
 draft: false
 tags:
@@ -21,13 +21,11 @@ releases: 1
 logo: ./logo.webp
 ---
 
-<p align="center">
-  <img src="https://cdn.crstian.me/teslamate-achievements-logo.png" alt="TeslaMate Achievements Logo" width="200">
-</p>
+<!-- Source for bun run logo: <img src="https://cdn.crstian.me/teslamate-achievements-logo.png"> -->
 
-A gamification system that transforms Tesla driving data into an interactive achievement tracker, leveraging TeslaMate's PostgreSQL database and Grafana's visualization capabilities.
+The dashboard reads driving data from TeslaMate's PostgreSQL database. Grafana shows progress toward each milestone, so the dashboard depends on the trips TeslaMate has recorded.
 
-## Key Features
+## Features
 
 ### Complete Achievement System
 - **Over 50 unique achievements** distributed across 10 different categories

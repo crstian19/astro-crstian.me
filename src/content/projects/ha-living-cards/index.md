@@ -1,6 +1,6 @@
 ---
 title: "Living Cards"
-summary: "Animated Home Assistant dashboard cards that show what your home is doing: the drum fills while the washer runs and the blind on screen follows the real one"
+summary: "See device activity on animated Home Assistant cards."
 date: "Dec 28 2026"
 draft: false
 tags:
@@ -23,7 +23,7 @@ releases: 2
 
 Home Assistant dashboard cards that show what your home is doing. The drum fills with water while the washer runs, the blind on screen follows the real one, and the desk goes up when you do.
 
-## Key Features
+## Features
 
 - **One file, no dependencies**: no card-mod, no templates
 - **Animations carry meaning**: a card moves when the device does, and everything stops with *reduce motion*
