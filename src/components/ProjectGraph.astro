@@ -482,7 +482,9 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
       for (const { isIntersecting, target } of entries) {
         if (!isIntersecting) continue;
         lazy.unobserve(target);
-        mount(target as HTMLElement);
+        const section = target as HTMLElement;
+        // Without the physics there is nothing to show: leave the list, not a gap.
+        mount(section).catch(() => (section.hidden = true));
       }
     },
     { threshold: 0.1 },
