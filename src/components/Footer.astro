@@ -28,9 +28,9 @@ const links = [
           <a href="/" class="display text-2xl gradient-text w-fit block">{SITE.AUTHOR}</a>
           <p class="mt-1 text-sm text-muted-foreground">SRE / AI Platform Engineer</p>
         </div>
-        <nav aria-label="Footer" class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
+        <nav aria-label="Footer" class="flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium">
           {links.map((link) => (
-            <a href={link.href} target={link.href.startsWith("http") ? "_blank" : undefined} data-astro-reload={link.reload ? true : undefined} class="text-muted-foreground hover:text-primary transition">
+            <a href={link.href} target={link.href.startsWith("http") ? "_blank" : undefined} data-astro-reload={link.reload ? true : undefined} class="py-1 text-muted-foreground hover:text-primary transition">
               {link.text}
             </a>
           ))}
