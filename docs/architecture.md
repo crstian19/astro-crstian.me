@@ -35,7 +35,8 @@ flowchart LR
 |---|---|---|
 | `/` | `src/pages/index.astro` | Hero, projects bento, blog posts, tech stack, contact |
 | `/work` | `src/pages/work/index.astro` | One section per role, sticky dates, skills per role |
-| `/projects` | `src/pages/projects/index.astro` | Graph, featured cards and full list; Newest / Most stars sort (`?sort=stars`) |
+| `/projects` | `src/pages/projects/index.astro` | Featured cards and full list, with a button to the graph; Newest / Most stars sort (`?sort=stars`) |
+| `/projects/graph` | `src/pages/projects/graph.astro` | The projects as a graph, full screen, on the sky without stars |
 | `/projects/<slug>` | `src/pages/projects/[...slug].astro` | Logo, metadata and the project's markdown |
 | `/search` | `src/pages/search/index.astro` | Fuse.js search over the projects (Svelte island) |
 | `/legal/<slug>` | `src/pages/legal/[...slug].astro` | Terms and privacy |
@@ -92,12 +93,12 @@ Card logos are files next to each project (`logo.webp`), built by `scripts/proje
 
 ## Project graph
 
-`ProjectGraph.astro` shows the projects on `/projects` like Obsidian's graph view. `src/lib/project-graph.ts` holds the logic, tested in `tests/project-graph.test.ts`:
+`ProjectGraph.astro` shows the projects on `/projects/graph` like Obsidian's graph view. `src/lib/project-graph.ts` holds the logic, tested in `tests/project-graph.test.ts`:
 
-- **Build time** (`buildGraph`): one ball per project, its area following commits + 5 × releases, and one small node per tag shared by two or more projects. Joining projects directly would link every Go project with all the others.
+- **Build time** (`buildGraph`): one ball per project, its area following commits + 5 × releases, and one small node per theme. Themes are written by hand in `src/lib/project-themes.ts`, each with the reason its projects belong together; tags only say what they are built with.
 - **Browser** (`createPhysics`): a d3-force simulation (springs, repulsion, collisions, edges that bounce) stepped at 60 Hz on any screen. Balls can be dragged and thrown, and keep the speed of the drag.
-- The balls are plain links placed over an SVG with the lines, so keyboard and screen readers work; tags and lines are `aria-hidden`.
-- The physics loads when the graph comes on screen and only runs while it is visible. Under reduced motion it draws the settled layout and doesn't drag. Without JavaScript the section is hidden: the list has the same projects.
+- The balls are plain links placed over an SVG with the lines, so keyboard and screen readers work; themes and lines are `aria-hidden`, and each link names its themes.
+- The physics loads when the graph comes on screen and only runs while it is visible. Under reduced motion it draws the settled layout and doesn't drag. Without JavaScript, or if the physics can't load, a line points to the list instead.
 
 ## Key decisions
 

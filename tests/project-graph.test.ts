@@ -1,8 +1,11 @@
 import { describe, expect, test } from "bun:test";
+import { readdirSync } from "node:fs";
 import { parseActivity } from "../src/lib/github";
 import { buildGraph, createPhysics, projectRadii } from "../src/lib/project-graph";
+import { THEMES } from "../src/lib/project-themes";
 
-const project = (id: string, tags: string[], commits = 10, releases = 0) => ({ id, tags, commits, releases });
+const project = (id: string, commits = 10, releases = 0) => ({ id, commits, releases });
+const theme = (name: string, projects: string[]) => ({ name, why: "", projects });
 
 describe("projectRadii", () => {
 	test("more commits or more releases make a bigger node", () => {
@@ -21,21 +24,44 @@ describe("projectRadii", () => {
 });
 
 describe("buildGraph", () => {
-	const graph = buildGraph([project("a", ["Go", "CLI"]), project("b", ["Go", "Go"]), project("c", ["Python"])]);
+	const graph = buildGraph(
+		[project("a"), project("b"), project("c")],
+		[theme("Shared", ["a", "b", "b", "a-draft"]), theme("Alone", ["c", "a-draft"])],
+	);
 
-	test("only tags shared by two or more projects become nodes", () => {
-		expect(graph.nodes.filter((n) => n.kind === "tag").map((n) => n.id)).toEqual(["tag:Go"]);
+	test("only themes with two or more visible projects become nodes", () => {
+		expect(graph.nodes.filter((n) => n.kind === "theme").map((n) => n.id)).toEqual(["theme:Shared"]);
 	});
 
-	test("a repeated tag links its project once", () => {
+	test("links each visible project once", () => {
 		expect(graph.links).toEqual([
-			{ source: "a", target: "tag:Go" },
-			{ source: "b", target: "tag:Go" },
+			{ source: "a", target: "theme:Shared" },
+			{ source: "b", target: "theme:Shared" },
 		]);
 	});
 
-	test("a project that shares nothing is still in the graph", () => {
+	test("a project without themes is still in the graph", () => {
 		expect(graph.nodes.some((n) => n.id === "c")).toBe(true);
+	});
+});
+
+describe("THEMES", () => {
+	const slugs = readdirSync(new URL("../src/content/projects", import.meta.url));
+
+	test("every project shares at least one theme (add new ones to src/lib/project-themes.ts)", () => {
+		const connected = new Set(THEMES.flatMap((t) => t.projects));
+		expect(slugs.filter((slug) => !connected.has(slug))).toEqual([]);
+	});
+
+	test("themes only name projects that exist, and join at least two", () => {
+		for (const { name, projects } of THEMES) {
+			expect({ name, unknown: projects.filter((id) => !slugs.includes(id)) }).toEqual({ name, unknown: [] });
+			expect(new Set(projects).size).toBeGreaterThan(1);
+		}
+	});
+
+	test("theme names are unique: they identify the node", () => {
+		expect(new Set(THEMES.map((t) => t.name)).size).toBe(THEMES.length);
 	});
 });
 
@@ -51,12 +77,12 @@ describe("parseActivity", () => {
 });
 
 describe("createPhysics", () => {
-	const tags = ["Go", "CLI", "Docker", "Linux", "AI"];
 	const graph = buildGraph(
-		Array.from({ length: 15 }, (_, i) => project(`p${i}`, [tags[i % 5], tags[(i * 3 + 1) % 5]], (i * 61) % 400, i % 9)),
+		readdirSync(new URL("../src/content/projects", import.meta.url)).map((id, i) => project(id, (i * 61) % 400, i % 9)),
+		THEMES,
 	);
 
-	for (const [name, width, height] of [["desktop", 1080, 640], ["tablet", 700, 600], ["phone", 327, 620]] as const) {
+	for (const [name, width, height] of [["wide", 1840, 860], ["desktop", 1080, 640], ["tablet", 700, 600], ["phone", 327, 620]] as const) {
 		test(`settles inside the stage without overlapping projects (${name})`, () => {
 			const { bodies, simulation } = createPhysics(graph, width, height);
 			simulation.tick(500);

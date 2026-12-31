@@ -1,0 +1,17 @@
+---
+import { getCollection } from "astro:content";
+import PageLayout from "@layouts/PageLayout.astro";
+import ProjectGraph from "@components/ProjectGraph.astro";
+import { withActivity } from "@lib/github";
+import { withCardLogos } from "@lib/logos";
+
+const projects = await withCardLogos(await withActivity(
+	(await getCollection("projects"))
+		.filter((project) => !project.data.draft)
+		.sort((a, b) => b.data.date.getTime() - a.data.date.getTime()),
+));
+---
+
+<PageLayout stars={false} title="How my projects connect" description="Every project as a graph with physics: bigger with more commits and releases, tied together by what they have in common.">
+  <ProjectGraph projects={projects} />
+</PageLayout>

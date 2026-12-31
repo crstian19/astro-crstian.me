@@ -1,4 +1,4 @@
-// The graph on /projects: what it shows (built at build time) and how it moves
+// The graph on /projects/graph: what it shows (built at build time) and how it moves
 // (the same d3-force simulation style as Obsidian's graph view, in the browser).
 import {
 	forceCollide,
@@ -10,16 +10,17 @@ import {
 	type SimulationLinkDatum,
 	type SimulationNodeDatum,
 } from "d3-force";
+import type { Theme } from "./project-themes";
 
 /** A release is rarer than a commit, so it weighs as much as this many. */
 const RELEASE_WEIGHT = 5;
 const MIN_RADIUS = 24;
 const MAX_RADIUS = 66;
-const TAG_RADIUS = 5;
+const THEME_RADIUS = 5;
 
-type GraphProject = { id: string; tags: string[]; commits: number; releases: number };
+type GraphProject = { id: string; commits: number; releases: number };
 
-export type GraphNode = { id: string; kind: "project" | "tag"; radius: number };
+export type GraphNode = { id: string; kind: "project" | "theme"; radius: number };
 export type GraphLink = { source: string; target: string };
 
 /** Radius of each project, in px on a full-size stage: the area follows the activity. */
@@ -30,23 +31,22 @@ export function projectRadii(projects: Pick<GraphProject, "commits" | "releases"
 }
 
 /**
- * Projects joined through the tags they share. Each tag is a small node of its
- * own, as in Obsidian: joining the projects directly would link every Go
- * project with all the others. Tags with a single project are left out.
+ * Projects joined through the themes they share (src/lib/project-themes.ts).
+ * Each theme is a small node of its own. Themes with fewer than two of the
+ * given projects (the rest can be drafts) are left out.
  */
-export function buildGraph(projects: GraphProject[]): { nodes: GraphNode[]; links: GraphLink[] } {
+export function buildGraph(projects: GraphProject[], themes: Theme[]): { nodes: GraphNode[]; links: GraphLink[] } {
 	const radii = projectRadii(projects);
-	const byTag = new Map<string, string[]>();
-	for (const { id, tags } of projects) {
-		for (const tag of new Set(tags)) byTag.set(tag, [...(byTag.get(tag) ?? []), id]);
-	}
-	const shared = [...byTag].filter(([, ids]) => ids.length > 1);
+	const known = new Set(projects.map((p) => p.id));
+	const shared = themes
+		.map(({ name, projects }) => ({ id: `theme:${name}`, members: [...new Set(projects)].filter((id) => known.has(id)) }))
+		.filter(({ members }) => members.length > 1);
 	return {
 		nodes: [
 			...projects.map(({ id }, i): GraphNode => ({ id, kind: "project", radius: radii[i] })),
-			...shared.map(([tag, ids]): GraphNode => ({ id: `tag:${tag}`, kind: "tag", radius: TAG_RADIUS + Math.min(5, ids.length / 2) })),
+			...shared.map(({ id, members }): GraphNode => ({ id, kind: "theme", radius: THEME_RADIUS + members.length })),
 		],
-		links: shared.flatMap(([tag, ids]) => ids.map((id) => ({ source: id, target: `tag:${tag}` }))),
+		links: shared.flatMap(({ id, members }) => members.map((member) => ({ source: member, target: id }))),
 	};
 }
 
@@ -58,8 +58,8 @@ const LABEL_HALF = 42;
 /** Share of the speed kept when a node hits the edge of the stage. */
 const BOUNCE = 0.6;
 
-/** How much smaller nodes are drawn on a stage of this size. */
-export const stageScale = (width: number, height: number) => Math.min(1, Math.max(0.55, Math.sqrt((width * height) / (1080 * 640))));
+/** How much smaller or bigger nodes are drawn on a stage of this size. */
+export const stageScale = (width: number, height: number) => Math.min(1.3, Math.max(0.55, Math.sqrt((width * height) / (1080 * 640))));
 
 /**
  * The simulation, stopped: call `tick()` once per 1/60 s. Everything starts in

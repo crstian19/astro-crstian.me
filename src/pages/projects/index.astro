@@ -4,23 +4,26 @@ import PageLayout from "@layouts/PageLayout.astro";
 import PageTitle from "@components/base/PageTitle.astro";
 import ArrowCard from "@components/ArrowCard.svelte";
 import ProjectRow from "@components/ProjectRow.astro";
-import ProjectGraph from "@components/ProjectGraph.astro";
 import { PROJECTS } from "@consts";
-import { withActivity, withGithubStats } from "@lib/github";
+import { withGithubStats } from "@lib/github";
 import { withCardLogos } from "@lib/logos";
 import { featuredProjects } from "@lib/projects";
 
-const projects = await withCardLogos(await withActivity(await withGithubStats(
+const projects = await withCardLogos(await withGithubStats(
 	(await getCollection("projects"))
 		.filter((project) => !project.data.draft)
 		.sort((a, b) => b.data.date.getTime() - a.data.date.getTime()),
-)));
+));
 const featured = featuredProjects(projects);
 ---
 
 <PageLayout title={PROJECTS.TITLE} description={PROJECTS.DESCRIPTION}>
-  <PageTitle eyebrow="Launches" title={PROJECTS.TITLE} introduce="Tools, side projects and experiments. All of them are open source." />
-  <ProjectGraph projects={projects} />
+  <PageTitle eyebrow="Launches" title={PROJECTS.TITLE} introduce="Tools, side projects and experiments. All of them are open source.">
+    <a href="/projects/graph" class="animate btn-ghost mt-6 w-fit">
+      <span class="icon-[ph--graph] size-4 text-primary" aria-hidden="true"></span>
+      Connect all the projects
+    </a>
+  </PageTitle>
   {
     featured.length > 0 && (
       <section class="animate frame pb-14" aria-labelledby="featured-heading">

@@ -69,7 +69,7 @@ The `blog` collection is declared but has no `src/content/blog/` directory (the 
 ### Interactive Components
 
 - Svelte: `ArrowCard` (project card), `Search` (Fuse.js fuzzy search), `CKADCard` (certification card with CSS effects, in `src/components/ckad-card/`)
-- Plain Astro + client scripts: `MatrixPortrait` (matrix-rain ASCII portrait with a Glyph Matrix halo), `TechCloud` (icon cloud) and `TechOrbit` (3D orbit + legend), `GithubCounts`, `ScrollProgress`, the `/projects` sort, `ProjectGraph` (the projects as a d3-force graph on `/projects`; the logic is in `src/lib/project-graph.ts`)
+- Plain Astro + client scripts: `MatrixPortrait` (matrix-rain ASCII portrait with a Glyph Matrix halo), `TechCloud` (icon cloud) and `TechOrbit` (3D orbit + legend), `GithubCounts`, `ScrollProgress`, the `/projects` sort, `ProjectGraph` (the projects as a d3-force graph on `/projects/graph`; the logic is in `src/lib/project-graph.ts`)
 
 ### Theme System
 

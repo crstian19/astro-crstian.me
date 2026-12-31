@@ -2,102 +2,157 @@
 /**
  * The projects as a graph with physics, after Obsidian's graph view: every
  * project is a ball with its logo, bigger with more commits and releases, tied
- * to the others through the tags they share. Balls can be dragged and thrown;
+ * to the others through what they have in common (src/lib/project-themes.ts). Balls can be dragged and thrown;
  * hovering or focusing one lights up what it is connected to.
  *
  * The balls are plain links, so they work with the keyboard; the lines and the
- * tags are decoration (the list below has the same data).
+ * themes are decoration (each link names its themes).
  */
 import type { CollectionEntry } from "astro:content";
 import type { CardLogo } from "@lib/logos";
 import { buildGraph } from "@lib/project-graph";
+import { THEMES } from "@lib/project-themes";
 
 interface Props {
   projects: (CollectionEntry<"projects"> & { cardLogo?: CardLogo })[];
 }
 
 const { projects } = Astro.props;
-const graph = buildGraph(projects.map(({ id, data }) => ({ id, tags: data.tags, commits: data.commits, releases: data.releases })));
+const graph = buildGraph(projects.map(({ id, data }) => ({ id, commits: data.commits, releases: data.releases })), THEMES);
+const themes = new Map(THEMES.map((theme) => [`theme:${theme.name}`, theme]));
+const themesOf = (id: string) => graph.links.filter((link) => link.source === id).map((link) => themes.get(link.target)!.name);
 const byId = new Map(projects.map((project) => [project.id, project]));
 const plural = (n: number, word: string) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
 const activity = ({ commits, releases }: { commits: number; releases: number }) =>
   [commits && plural(commits, "commit"), releases && plural(releases, "release")].filter(Boolean).join(", ");
 ---
 
-<section class="frame pb-14" aria-labelledby="graph-heading" data-project-graph={JSON.stringify(graph)}>
-  <div class="mb-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-    <h2 id="graph-heading" class="display text-2xl sm:text-3xl">How they connect</h2>
-    <p class="text-sm text-muted-foreground">More commits and releases, bigger ball.<span class="motion-reduce:hidden"> Drag one and throw it.</span></p>
-  </div>
-  <div class="board">
-    <div class="stage" data-stage>
-      <svg aria-hidden="true">
-        {graph.links.map((link) => <line data-from={link.source} data-to={link.target} />)}
-      </svg>
-      {
-        graph.nodes.map((node) => {
-          const project = byId.get(node.id);
-          if (!project) {
-            return (
-              <span class="node tag-node" data-node={node.id} aria-hidden="true">
-                <span class="ball" />
-                <span class="label">{node.id.slice("tag:".length)}</span>
-              </span>
-            );
-          }
-          const { data, cardLogo } = project;
-          const stats = activity(data);
-          return (
-            <a class="node project-node group" href={`/projects/${project.id}`} data-node={node.id} draggable="false" aria-label={stats ? `${data.title}: ${stats}` : data.title}>
-              <span class="ball">
-                {data.logo ? (
-                  <img
-                    src={cardLogo?.src ?? data.logo.src}
-                    srcset={cardLogo?.srcset}
-                    sizes={`${Math.round(node.radius * 1.25)}px`}
-                    width={cardLogo?.width ?? data.logo.width}
-                    height={cardLogo?.height ?? data.logo.height}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    draggable="false"
-                    class="project-logo"
-                  />
-                ) : (
-                  <span class:list={[data.icon, "project-icon"]} />
-                )}
-              </span>
-              <span class="label">
-                {data.title}
-                {stats && <span class="stats">{stats}</span>}
-              </span>
-            </a>
-          );
-        })
-      }
+<section class="graph" aria-labelledby="graph-heading" data-project-graph={JSON.stringify(graph)}>
+  <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+    <div>
+      <a href="/projects" class="link-muted inline-flex items-center gap-1.5 text-sm">
+        <span class="icon-[ph--arrow-left] size-4" aria-hidden="true"></span>
+        All projects
+      </a>
+      <h1 id="graph-heading" class="display text-3xl sm:text-4xl">How they connect</h1>
     </div>
+    <!-- Says what the lit node is about; back to the help text when nothing is lit. -->
+    <p class="caption text-sm text-muted-foreground">
+      <span data-caption hidden></span>
+      <span data-help>More commits and releases, bigger ball.<span class="motion-reduce:hidden"> Drag one and throw it.</span></span>
+    </p>
   </div>
-  <noscript><style is:inline>[data-project-graph] { display: none; }</style></noscript>
+  <p class="fallback text-muted-foreground">The graph couldn't load. Every project is also in <a href="/projects" class="text-primary underline">the list</a>.</p>
+  <div class="stage" data-stage>
+    <svg aria-hidden="true">
+      {graph.links.map((link) => <line data-from={link.source} data-to={link.target} />)}
+    </svg>
+    {
+      graph.nodes.map((node) => {
+        const project = byId.get(node.id);
+        if (!project) {
+          return (
+            <span class="node theme-node" data-node={node.id} data-about={themes.get(node.id)!.why} aria-hidden="true">
+              <span class="ball" />
+              <span class="label">{themes.get(node.id)!.name}</span>
+            </span>
+          );
+        }
+        const { data, cardLogo } = project;
+        const stats = activity(data);
+        const label = [stats ? `${data.title}: ${stats}` : data.title, ...themesOf(project.id)].join(". ");
+        return (
+          <a class="node project-node group" href={`/projects/${project.id}`} data-node={node.id} draggable="false" data-about={data.summary} aria-label={label}>
+            <span class="ball">
+              {data.logo ? (
+                <img
+                  src={cardLogo?.src ?? data.logo.src}
+                  srcset={cardLogo?.srcset}
+                  sizes={`${Math.round(node.radius * 1.25)}px`}
+                  width={cardLogo?.width ?? data.logo.width}
+                  height={cardLogo?.height ?? data.logo.height}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                  class="project-logo"
+                />
+              ) : (
+                <span class:list={[data.icon, "project-icon"]} />
+              )}
+            </span>
+            <span class="label">
+              {data.title}
+              {stats && <span class="stats">{stats}</span>}
+            </span>
+          </a>
+        );
+      })
+    }
+  </div>
+  <noscript>
+    <style is:inline>
+      [data-project-graph] .stage { display: none; }
+      [data-project-graph] .fallback { display: block; }
+    </style>
+  </noscript>
 </section>
 
 <style>
-  /* Nearly opaque, so the sky doesn't compete with the lines and labels. */
-  .board {
-    padding: 1rem;
-    border: 1px solid oklch(var(--foreground) / 0.12);
-    border-radius: 1rem;
-    background: oklch(var(--background) / 0.92);
+  /* Fills the first screen, under the fixed header (h-16, sm:h-20). */
+  .graph {
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    min-height: 700px;
+    padding: 5rem 1rem 0.5rem;
   }
-  @media (max-width: 640px) {
-    .board {
-      padding: 0.75rem 0.25rem;
-      margin-inline: -0.75rem;
+  @media (min-width: 640px) {
+    .graph {
+      padding: 6rem 2.5rem 1rem;
     }
+  }
+  /* Room for two lines, so the stage doesn't resize when the text changes. */
+  .caption {
+    width: 100%;
+    max-width: 28rem;
+    min-height: 2.5rem;
+    line-height: 1.25rem;
+  }
+  .caption [data-caption] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    color: oklch(var(--foreground));
+  }
+  .caption [hidden] {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .caption {
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      text-align: right;
+    }
+  }
+  .fallback {
+    display: none;
+    margin-top: 2rem;
+  }
+  .graph[data-failed] .fallback {
+    display: block;
+  }
+  .graph[data-failed] .stage {
+    display: none;
   }
   .stage {
     position: relative;
-    height: clamp(560px, 72svh, 680px);
-    /* Hidden until the physics has placed the nodes; the height is already reserved. */
+    flex: 1;
+    min-height: 0;
+    /* Hidden until the physics has placed the nodes. */
     opacity: 0;
     transition: opacity 0.5s ease;
     user-select: none;
@@ -192,17 +247,17 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
     opacity: 1;
   }
 
-  .tag-node .ball {
-    background: oklch(var(--muted-foreground) / 0.7);
+  .theme-node .ball {
+    background: oklch(var(--primary) / 0.75);
   }
-  .tag-node .ball::before {
+  .theme-node .ball::before {
     /* Bigger target than the dot. */
     content: "";
     position: absolute;
     inset: -8px;
     border-radius: 50%;
   }
-  .tag-node.lit .ball {
+  .theme-node.lit .ball {
     background: oklch(var(--primary));
     box-shadow: 0 0 16px oklch(var(--brand) / 0.8);
   }
@@ -222,11 +277,11 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
     color: oklch(var(--foreground));
     transition: color 0.25s;
   }
-  .tag-node .label {
+  .theme-node .label {
     top: calc(var(--r) + 2px);
-    font-family: var(--font-geist-mono);
-    font-size: 0.6875rem;
-    color: oklch(var(--muted-foreground));
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: oklch(var(--primary));
   }
   @media (max-width: 640px) {
     .label {
@@ -234,8 +289,8 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
       font-size: 0.6875rem;
       line-height: 0.875rem;
     }
-    .tag-node .label {
-      font-size: 0.625rem;
+    .theme-node .label {
+      font-size: 0.6875rem;
     }
   }
   .stats {
@@ -279,6 +334,8 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
   async function mount(section: HTMLElement) {
     const { createPhysics } = await import("@lib/project-graph");
     const stage = section.querySelector<HTMLElement>("[data-stage]")!;
+    const caption = section.querySelector<HTMLElement>("[data-caption]")!;
+    const help = section.querySelector<HTMLElement>("[data-help]")!;
     if (!stage.isConnected) return;
 
     let width = stage.clientWidth;
@@ -369,6 +426,9 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
       nodes.forEach((n) => n.el.classList.toggle("lit", lit.has(n.body)));
       lines.forEach((l, i) => l.el.classList.toggle("lit", litLines.has(i)));
       stage.toggleAttribute("data-lit", !!body);
+      caption.textContent = body ? elements.get(body.id)!.dataset.about! : "";
+      caption.hidden = !body;
+      help.hidden = !!body;
     }
 
     // --- Dragging and throwing ---
@@ -384,7 +444,7 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
 
     for (const { body, el } of nodes) {
       el.addEventListener("pointerenter", (e) => !drag && e.pointerType !== "touch" && light(body));
-      el.addEventListener("pointerleave", () => !drag && light(null));
+      el.addEventListener("pointerleave", (e) => !drag && e.pointerType !== "touch" && light(null));
       el.addEventListener("focus", () => el.matches(":focus-visible") && light(body));
       el.addEventListener("blur", () => !drag && light(null));
       el.addEventListener("dragstart", (e) => e.preventDefault());
@@ -396,9 +456,12 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
       });
       el.addEventListener("click", (e) => {
         if (swallowClick) e.preventDefault();
+        // Touch has no hover: a tap on a theme lights it up.
+        else if (body.kind === "theme") light(body);
         swallowClick = false;
       });
     }
+    stage.addEventListener("click", (e) => !(e.target as Element).closest("[data-node]") && light(null));
 
     stage.addEventListener("pointermove", (e) => {
       if (!drag || e.pointerId !== drag.id) return;
@@ -498,8 +561,7 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
         if (!isIntersecting) continue;
         lazy.unobserve(target);
         const section = target as HTMLElement;
-        // Without the physics there is nothing to show: leave the list, not a gap.
-        mount(section).catch(() => (section.hidden = true));
+        mount(section).catch(() => section.toggleAttribute("data-failed", true));
       }
     },
     { threshold: 0.1 },
