@@ -1,0 +1,723 @@
+---
+/**
+ * The projects as a graph with physics, after Obsidian's graph view: every
+ * project is a ball with its logo, bigger with more commits and releases, tied
+ * to the others through what they have in common: a topic, picked by hand in
+ * src/lib/project-themes.ts, or a language. A switch (?by=language) changes the
+ * connections, and the balls move to their new places. Balls can be dragged and
+ * thrown; hovering or focusing one lights up what it is connected to.
+ *
+ * The balls are plain links and the hubs plain buttons, so both work with the
+ * keyboard and say in words what the lines show (what each one is connected to).
+ */
+import type { CollectionEntry } from "astro:content";
+import { type CardLogo, logoFits } from "@lib/logos";
+import { buildGraph, languageGroups } from "@lib/project-graph";
+import { THEMES } from "@lib/project-themes";
+
+interface Props {
+  projects: (CollectionEntry<"projects"> & { cardLogo?: CardLogo })[];
+}
+
+const { projects } = Astro.props;
+const nodes = projects.map(({ id, data }) => ({ id, commits: data.commits, releases: data.releases }));
+const languages = languageGroups(projects.map(({ id, data }) => ({ id, languages: data.languages })));
+const graphs = {
+  topic: buildGraph(nodes, THEMES, "topic"),
+  // One project is enough here: every project is written in something.
+  language: buildGraph(nodes, languages, "language", 1),
+};
+const fits = await logoFits(projects);
+const modes = Object.entries(graphs);
+const projectNodes = graphs.topic.nodes.filter((node) => node.kind === "project");
+const hubs = new Map<string, { name: string; about: string }>([
+  ...THEMES.map(({ name, why }) => [`topic:${name}`, { name, about: why }] as const),
+  ...languages.map(({ name, projects }) => [`language:${name}`, { name, about: projects.length === 1 ? `1 project uses ${name}.` : `${projects.length} projects use ${name}.` }] as const),
+]);
+const hubsOf = (id: string) => modes.flatMap(([, { links }]) => links.filter((link) => link.source === id).map((link) => hubs.get(link.target)!.name));
+const membersOf = (hub: string) => modes.flatMap(([, { links }]) => links.filter((link) => link.target === hub).map((link) => byId.get(link.source)!.data.title));
+const byId = new Map(projects.map((project) => [project.id, project]));
+const plural = (n: number, word: string) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
+const activity = ({ commits, releases }: { commits: number; releases: number }) =>
+  [commits && plural(commits, "commit"), releases && plural(releases, "release")].filter(Boolean).join(", ");
+---
+
+<section class="graph" aria-labelledby="graph-heading" data-project-graph={JSON.stringify(graphs)}>
+  <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+    <div>
+      <a href="/projects" class="link-muted hit inline-flex items-center gap-1.5 text-sm">
+        <span class="icon-[ph--arrow-left] size-4" aria-hidden="true"></span>
+        All projects
+      </a>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <h1 id="graph-heading" class="display text-3xl sm:text-4xl">How they connect</h1>
+        <div class="by-switch flex rounded-full border border-foreground/10 bg-background/40 p-1 font-mono text-xs" role="group" aria-label="Connect projects by">
+          <button type="button" data-by="topic" aria-pressed="true" class="hit rounded-full px-3 py-1 transition-colors">By topic</button>
+          <button type="button" data-by="language" aria-pressed="false" class="hit rounded-full px-3 py-1 transition-colors">By language</button>
+        </div>
+      </div>
+    </div>
+    <!-- Says what the lit node is about; back to the help text when nothing is lit. -->
+    <p class="caption text-sm text-muted-foreground">
+      <span data-caption hidden></span>
+      <span data-help>More commits and releases, bigger ball.<span class="motion-reduce:hidden"> Drag one and throw it.</span></span>
+    </p>
+  </div>
+  <p class="fallback text-muted-foreground">The graph couldn't load. Every project is also in <a href="/projects" class="text-primary underline">the list</a>.</p>
+  <div class="stage" data-stage>
+    <svg aria-hidden="true">
+      {modes.map(([mode, { links }]) => <g data-mode={mode} class:list={[mode !== "topic" && "off"]}>{links.map(() => <line />)}</g>)}
+    </svg>
+    {
+      projectNodes.map((node) => {
+        const project = byId.get(node.id)!;
+        const { data, cardLogo } = project;
+        const fit = fits.get(project.id);
+        const stats = activity(data);
+        const label = [stats ? `${data.title}: ${stats}` : data.title, ...hubsOf(project.id)].join(". ");
+        return (
+          <a class="node project-node group" href={`/projects/${project.id}`} data-node={node.id} draggable="false" data-about={data.summary} aria-label={label}>
+            <span class="ball">
+              {data.logo ? (
+                <img
+                  src={cardLogo?.src ?? data.logo.src}
+                  srcset={cardLogo?.srcset}
+                  sizes={`${Math.round(node.radius * fit!.size)}px`}
+                  style={`--size: ${fit!.size.toFixed(3)}; --x: ${fit!.x.toFixed(3)}; --y: ${fit!.y.toFixed(3)}`}
+                  width={cardLogo?.width ?? data.logo.width}
+                  height={cardLogo?.height ?? data.logo.height}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                  class:list={["project-logo", fit!.round && "round"]}
+                />
+              ) : (
+                <span class:list={[data.icon, "project-icon"]} />
+              )}
+            </span>
+            <span class="label">
+              {data.title}
+              {stats && <span class="stats">{stats}</span>}
+            </span>
+          </a>
+        );
+      })
+    }
+    {
+      modes.map(([mode, { nodes }]) =>
+        nodes
+          .filter((node) => node.kind === "hub")
+          .map((node) => {
+            const { name, about } = hubs.get(node.id)!;
+            return (
+              <button type="button" class="node hub-node" data-node={node.id} data-about={about} aria-label={`${name}. ${about} ${membersOf(node.id).join(", ")}.`} hidden={mode !== "topic"}>
+                <span class="ball" />
+                <span class="label">{name}</span>
+              </button>
+            );
+          }),
+      )
+    }
+  </div>
+  <noscript>
+    <style is:inline>
+      [data-project-graph] :is(.stage, .by-switch) { display: none; }
+      [data-project-graph] .fallback { display: block; }
+    </style>
+  </noscript>
+</section>
+
+<style>
+  /* Fills the first screen, under the fixed header (h-16, sm:h-20). */
+  .graph {
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    min-height: 700px;
+    padding: 5rem 1rem 0.5rem;
+  }
+  @media (min-width: 640px) {
+    .graph {
+      padding: 6rem 2.5rem 1rem;
+    }
+  }
+  /* Room for two lines, so the stage doesn't resize when the text changes. */
+  .caption {
+    width: 100%;
+    max-width: 28rem;
+    min-height: 2.5rem;
+    line-height: 1.25rem;
+  }
+  .caption [data-caption] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    color: oklch(var(--foreground));
+  }
+  .caption [hidden] {
+    display: none;
+  }
+  @media (max-width: 639px) {
+    /* A narrow stage has to be taller, or the names don't fit. */
+    .graph {
+      min-height: 880px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .caption {
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      text-align: right;
+    }
+  }
+  .by-switch [aria-pressed="true"] {
+    background: oklch(var(--primary) / 0.15);
+    /* A bit darker than the primary on light, and lighter on dark: it sits on its own tint. */
+    color: color-mix(in oklab, oklch(var(--primary)), oklch(var(--foreground)) 30%);
+  }
+  .by-switch button:not([aria-pressed="true"], :hover) {
+    color: oklch(var(--muted-foreground));
+  }
+  /* Without the graph there is nothing to switch. */
+  .graph[data-failed] .by-switch {
+    visibility: hidden;
+  }
+  .fallback {
+    display: none;
+    margin-top: 2rem;
+  }
+  .graph[data-failed] .fallback {
+    display: block;
+  }
+  .graph[data-failed] .stage {
+    display: none;
+  }
+  .stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    /* Hidden until the physics has placed the nodes. */
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .stage[data-ready] {
+    opacity: 1;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  line {
+    stroke: oklch(var(--foreground) / 0.3);
+    stroke-width: 1;
+    transition:
+      stroke 0.25s,
+      opacity 0.25s;
+  }
+
+  /* Zero-sized point at the node's centre, moved by the script; --r is its radius. */
+  .node {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    transition: opacity 0.25s;
+    will-change: transform;
+  }
+  .node:focus-visible {
+    outline: none;
+  }
+  .ball {
+    position: absolute;
+    width: calc(var(--r) * 2);
+    height: calc(var(--r) * 2);
+    left: calc(var(--r) * -1);
+    top: calc(var(--r) * -1);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    cursor: grab;
+    /* A vertical swipe that starts on a ball still scrolls the page. */
+    touch-action: pan-y;
+    transition:
+      border-color 0.25s,
+      background-color 0.25s,
+      box-shadow 0.25s;
+  }
+  .stage[data-dragging],
+  .stage[data-dragging] .ball {
+    cursor: grabbing;
+  }
+  /* Plain discs: #111 is the background some logos bring (sealbox), so it blends in. */
+  .project-node .ball {
+    border: 1px solid oklch(var(--foreground) / 0.12);
+    background: #111;
+    box-shadow: 0 10px 30px -10px oklch(0% 0 0 / 0.8);
+  }
+  :global(html:not(.dark)) .project-node .ball {
+    background: #fff;
+    box-shadow: 0 10px 24px -12px oklch(30% 0.05 285 / 0.35);
+  }
+  .project-node.lit .ball {
+    border-color: oklch(var(--primary) / 0.6);
+  }
+  .stage .project-node:is(:hover, :focus-visible, [data-held]) .ball {
+    border-color: oklch(var(--primary));
+    box-shadow: 0 0 40px -6px oklch(var(--brand) / 0.8);
+  }
+  .project-node {
+    z-index: 1; /* over the hubs, which come later in the page */
+  }
+  .node:focus-visible .ball {
+    outline: 2px solid oklch(var(--ring));
+    outline-offset: 3px;
+  }
+  /* Sized and centred by its drawing, not by its file (src/lib/logo-fit.ts). */
+  .ball img {
+    position: absolute;
+    width: calc(var(--r) * var(--size));
+    height: calc(var(--r) * var(--size));
+    max-width: none;
+    left: 50%;
+    top: 50%;
+    translate: calc(-50% + var(--r) * var(--x)) calc(-50% + var(--r) * var(--y));
+    pointer-events: none;
+  }
+  .ball img.round {
+    border-radius: 50%;
+  }
+  .project-icon {
+    width: 58%;
+    height: 58%;
+    pointer-events: none;
+    color: oklch(var(--muted-foreground));
+  }
+  .lit .project-icon {
+    color: oklch(var(--primary));
+  }
+  /* Same rule as .group:hover, for the whole lit neighbourhood. */
+  .stage .lit .project-logo {
+    filter: none;
+    opacity: 1;
+  }
+
+  /* Hubs and lines fade in when the connections change. */
+  :global(html:not([data-motion="reduce"])) :is(.hub-node, g) {
+    animation: appear 0.5s ease;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  g.off {
+    display: none;
+  }
+  .hub-node .ball {
+    background: oklch(var(--primary) / 0.75);
+  }
+  /* Small balls and dots take taps from a bit further out: at least 44px and 32px. */
+  .ball::before {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc(var(--r) - 22px));
+    border-radius: 50%;
+  }
+  .hub-node .ball::before {
+    inset: calc(var(--r) - 16px);
+  }
+  .hub-node.lit .ball {
+    background: oklch(var(--primary));
+    box-shadow: 0 0 16px oklch(var(--brand) / 0.8);
+  }
+
+  .label {
+    position: absolute;
+    top: calc(var(--r) + 4px);
+    left: 0;
+    translate: -50% 0;
+    width: max-content;
+    max-width: 8rem;
+    text-align: center;
+    text-wrap: balance;
+    pointer-events: none;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: oklch(var(--foreground));
+    transition: color 0.25s;
+    /* Keeps the name readable where a line runs behind it. */
+    --halo: oklch(var(--background));
+    text-shadow: 0 0 2px var(--halo), 0 0 2px var(--halo), 0 0 3px var(--halo), 0 0 4px var(--halo);
+  }
+  .hub-node .label {
+    top: calc(var(--r) + 2px);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: oklch(var(--primary));
+  }
+  @media (max-width: 640px) {
+    .label {
+      max-width: 5.5rem;
+      font-size: 0.6875rem;
+      line-height: 0.875rem;
+    }
+    .hub-node .label {
+      font-size: 0.6875rem;
+    }
+  }
+  .stats {
+    display: none;
+    font-family: var(--font-geist-mono);
+    font-size: 0.6875rem;
+    color: oklch(var(--muted-foreground));
+  }
+  .project-node:hover,
+  .project-node:focus-visible,
+  .project-node[data-held] {
+    z-index: 2;
+  }
+  .project-node:hover .stats,
+  .project-node:focus-visible .stats,
+  .project-node[data-held] .stats {
+    display: block;
+  }
+
+  /* Something is lit: the rest steps back. */
+  .stage[data-lit] .node:not(.lit) {
+    opacity: 0.22;
+  }
+  .stage[data-lit] line:not(.lit) {
+    opacity: 0.3;
+  }
+  line.lit {
+    stroke: oklch(var(--primary) / 0.8);
+  }
+
+  /* Windows contrast themes drop backgrounds: draw the lines and the dots with their colours. */
+  @media (forced-colors: active) {
+    line {
+      stroke: CanvasText;
+    }
+    line.lit {
+      stroke: Highlight;
+      stroke-width: 2;
+    }
+    .hub-node .ball {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+    .label {
+      text-shadow: none;
+    }
+  }
+</style>
+
+<script>
+  import { onMotionChange, reducedMotion } from "@lib/motion";
+  import type { Body, Graph } from "@lib/project-graph";
+
+  const STEP = 1000 / 60; // the physics runs at 60 Hz on any screen
+  const IDLE = 0.02; // enough heat to keep floating
+  const DRAG_THRESHOLD = 5; // px before a press becomes a drag instead of a click
+  const MAX_THROW = 45; // px per step
+
+  type Mode = "topic" | "language";
+  const modeFromUrl = (): Mode => (new URLSearchParams(location.search).get("by") === "language" ? "language" : "topic");
+
+  async function mount(section: HTMLElement) {
+    const { createPhysics } = await import("@lib/project-graph");
+    const stage = section.querySelector<HTMLElement>("[data-stage]")!;
+    const caption = section.querySelector<HTMLElement>("[data-caption]")!;
+    const help = section.querySelector<HTMLElement>("[data-help]")!;
+    if (!stage.isConnected) return;
+
+    let width = stage.clientWidth;
+    let height = stage.clientHeight;
+    const graphs = JSON.parse(section.dataset.projectGraph!) as Record<Mode, Graph>;
+    let mode = modeFromUrl();
+    const elements = new Map([...stage.querySelectorAll<HTMLElement>("[data-node]")].map((el) => [el.dataset.node!, el]));
+
+    /** Shows the nodes of the current mode only. Goes before the physics, which measures their names. */
+    function reveal() {
+      const shown = new Set(graphs[mode].nodes.map((n) => n.id));
+      elements.forEach((el, id) => (el.hidden = !shown.has(id)));
+    }
+    reveal();
+    const labelOf = (id: string) => {
+      const label = elements.get(id)!.querySelector<HTMLElement>(".label")!;
+      return { width: label.offsetWidth, height: label.offsetHeight };
+    };
+    const { bodies, links, simulation, resize, show } = createPhysics(graphs[mode], width, height, labelOf);
+    simulation.alphaTarget(IDLE);
+
+    type Node = { body: Body; el: HTMLElement; fromX: number; fromY: number };
+    let nodes: Node[] = [];
+    let lines: { el: SVGLineElement; from: Node; to: Node }[] = [];
+
+    /** Pairs the current bodies and links with their elements. */
+    function bind() {
+      nodes = bodies.map((body) => ({ body, el: elements.get(body.id)!, fromX: body.x, fromY: body.y }));
+      const byBody = new Map(nodes.map((node) => [node.body, node]));
+      const group = stage.querySelector(`g[data-mode="${mode}"]`)!;
+      lines = [...group.querySelectorAll("line")].map((el, i) => ({ el, from: byBody.get(links[i].source)!, to: byBody.get(links[i].target)! }));
+      stage.querySelectorAll("g").forEach((g) => g.classList.toggle("off", g !== group));
+      section.querySelectorAll<HTMLElement>("[data-by]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.by === mode)));
+      setRadii();
+    }
+
+    const setRadii = () => nodes.forEach(({ body, el }) => el.style.setProperty("--r", `${body.radius.toFixed(1)}px`));
+
+    /** Draws the nodes `t` of the way between the last two physics steps. */
+    function draw(t = 1) {
+      const at = (n: (typeof nodes)[number]) => [n.fromX + (n.body.x - n.fromX) * t, n.fromY + (n.body.y - n.fromY) * t];
+      for (const n of nodes) {
+        const [x, y] = at(n);
+        n.el.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
+      }
+      for (const { el, from, to } of lines) {
+        const [x1, y1] = at(from);
+        const [x2, y2] = at(to);
+        el.setAttribute("x1", x1.toFixed(1));
+        el.setAttribute("y1", y1.toFixed(1));
+        el.setAttribute("x2", x2.toFixed(1));
+        el.setAttribute("y2", y2.toFixed(1));
+      }
+    }
+
+    function tick() {
+      for (const n of nodes) {
+        n.fromX = n.body.x;
+        n.fromY = n.body.y;
+      }
+      simulation.tick();
+    }
+
+    /** Jumps to the settled layout, for reduced motion. */
+    function settle() {
+      simulation.alpha(1).tick(400);
+      draw();
+    }
+
+    // --- Loop: only while the graph is on screen ---
+    let frame = 0;
+    let last = 0;
+    let pending = 0;
+    let visible = false;
+    const loop = (now: number) => {
+      frame = requestAnimationFrame(loop);
+      pending = Math.min(pending + now - last, STEP * 4); // no catching up after a stall
+      last = now;
+      while (pending >= STEP) {
+        tick();
+        pending -= STEP;
+      }
+      draw(pending / STEP);
+    };
+    const update = () => {
+      const run = visible && !document.hidden && !reducedMotion();
+      if (run && !frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(loop);
+      } else if (!run && frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    };
+
+    // --- Lighting up a node and its neighbours ---
+    function light(body: Body | null) {
+      const lit = new Set<Body>();
+      const litLines = new Set<number>();
+      if (body) {
+        lit.add(body);
+        links.forEach((l, i) => {
+          if (l.source !== body && l.target !== body) return;
+          lit.add(l.source).add(l.target);
+          litLines.add(i);
+        });
+      }
+      nodes.forEach((n) => n.el.classList.toggle("lit", lit.has(n.body)));
+      lines.forEach((l, i) => l.el.classList.toggle("lit", litLines.has(i)));
+      stage.toggleAttribute("data-lit", !!body);
+      caption.textContent = body ? elements.get(body.id)!.dataset.about! : "";
+      caption.hidden = !body;
+      help.hidden = !!body;
+    }
+
+    // --- Dragging and throwing ---
+    type Drag = { body: Body; el: HTMLElement; id: number; startX: number; startY: number; dx: number; dy: number; moved: boolean; trail: { x: number; y: number; t: number }[] };
+    let drag: Drag | null = null;
+    let swallowClick = false;
+
+    const local = (e: PointerEvent) => {
+      const rect = stage.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    };
+    const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+    for (const [id, el] of elements) {
+      // Looked up on each event: switching the connections makes new hubs.
+      const find = () => bodies.find((b) => b.id === id)!;
+      el.addEventListener("pointerenter", (e) => !drag && e.pointerType !== "touch" && light(find()));
+      el.addEventListener("pointerleave", (e) => !drag && e.pointerType !== "touch" && light(null));
+      el.addEventListener("focus", () => el.matches(":focus-visible") && light(find()));
+      el.addEventListener("blur", () => !drag && light(null));
+      el.addEventListener("dragstart", (e) => e.preventDefault());
+      el.addEventListener("pointerdown", (e) => {
+        swallowClick = false;
+        if (drag || e.button !== 0 || reducedMotion()) return;
+        const { x, y } = local(e);
+        const body = find();
+        drag = { body, el, id: e.pointerId, startX: x, startY: y, dx: body.x - x, dy: body.y - y, moved: false, trail: [] };
+      });
+      el.addEventListener("click", (e) => {
+        if (swallowClick) e.preventDefault();
+        // Touch has no hover: a tap on a hub lights it up.
+        else if (find().kind === "hub") light(find());
+        swallowClick = false;
+      });
+    }
+    stage.addEventListener("click", (e) => !(e.target as Element).closest("[data-node]") && light(null));
+
+    stage.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const { x, y } = local(e);
+      if (!drag.moved) {
+        if (Math.hypot(x - drag.startX, y - drag.startY) < DRAG_THRESHOLD) return;
+        drag.moved = true;
+        drag.el.setPointerCapture(e.pointerId);
+        drag.el.toggleAttribute("data-held", true);
+        stage.toggleAttribute("data-dragging", true);
+        light(drag.body);
+        simulation.alphaTarget(0.35).alpha(Math.max(simulation.alpha(), 0.35));
+      }
+      const { body } = drag;
+      body.fx = clamp(x + drag.dx, body.radius, width - body.radius);
+      body.fy = clamp(y + drag.dy, body.radius, height - body.radius);
+      drag.trail.push({ x: body.fx, y: body.fy, t: e.timeStamp });
+      while (e.timeStamp - drag.trail[0].t > 80) drag.trail.shift();
+    });
+
+    const release = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const { body, el, moved, trail } = drag;
+      drag = null;
+      if (!moved) return;
+      // The click that ends a drag comes right after pointerup; later ones are real.
+      swallowClick = true;
+      setTimeout(() => (swallowClick = false));
+      body.fx = body.fy = null;
+      const first = trail[0];
+      const latest = trail[trail.length - 1];
+      // Thrown with the speed of the last moments of the drag; none if it was held still.
+      if (latest && latest.t > first.t && e.timeStamp - latest.t < 60) {
+        const steps = (latest.t - first.t) / STEP;
+        body.vx = clamp((latest.x - first.x) / steps, -MAX_THROW, MAX_THROW);
+        body.vy = clamp((latest.y - first.y) / steps, -MAX_THROW, MAX_THROW);
+      }
+      el.removeAttribute("data-held");
+      stage.removeAttribute("data-dragging");
+      simulation.alphaTarget(IDLE);
+      light(null);
+    };
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+
+    // --- Switching the connections, kept in the URL (?by=language) so it can be shared ---
+    section.querySelectorAll<HTMLButtonElement>("[data-by]").forEach((button) =>
+      button.addEventListener("click", () => {
+        const next = button.dataset.by as Mode;
+        if (next === mode) return;
+        light(null);
+        mode = next;
+        reveal();
+        show(graphs[mode]);
+        bind();
+        if (reducedMotion()) settle();
+        else draw();
+        const url = new URL(location.href);
+        if (mode === "topic") url.searchParams.delete("by");
+        else url.searchParams.set("by", mode);
+        history.replaceState(history.state, "", url);
+      }),
+    );
+
+    // --- Wiring ---
+    bind();
+    if (reducedMotion()) settle();
+    else draw();
+    stage.toggleAttribute("data-ready", true);
+
+    const onVisibility = () => update();
+    document.addEventListener("visibilitychange", onVisibility);
+    onMotionChange((reduced) => {
+      if (reduced) settle();
+      update();
+    }, section);
+
+    const intersection = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    });
+    intersection.observe(stage);
+
+    const resizing = new ResizeObserver(() => {
+      if (!stage.clientWidth || (stage.clientWidth === width && stage.clientHeight === height)) return;
+      width = stage.clientWidth;
+      height = stage.clientHeight;
+      resize(width, height);
+      setRadii();
+      if (reducedMotion()) settle();
+      else simulation.alpha(Math.max(simulation.alpha(), 0.5));
+    });
+    resizing.observe(stage);
+
+    // The client router swaps the page but keeps document and window.
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        visible = false;
+        update();
+        intersection.disconnect();
+        resizing.disconnect();
+        window.removeEventListener("pointerup", release);
+        window.removeEventListener("pointercancel", release);
+        document.removeEventListener("visibilitychange", onVisibility);
+      },
+      { once: true },
+    );
+  }
+
+  // Mounted when it comes on screen, so the physics isn't part of the first load
+  // and the graph is seen spreading out.
+  const lazy = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        lazy.unobserve(target);
+        const section = target as HTMLElement;
+        mount(section).catch(() => section.toggleAttribute("data-failed", true));
+      }
+    },
+    { threshold: 0.1 },
+  );
+
+  function init() {
+    document.querySelectorAll<HTMLElement>("[data-project-graph]:not([data-bound])").forEach((section) => {
+      section.dataset.bound = "1";
+      lazy.observe(section);
+    });
+  }
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>

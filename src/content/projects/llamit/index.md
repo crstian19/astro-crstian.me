@@ -11,12 +11,15 @@ tags:
 - Ollama
 - Git
 - DevOps
+languages: [TypeScript, Go]
 repoUrl: https://github.com/crstian19/llamit
 icon: 'icon-[simple-icons--ollama]'
 demoUrl: https://llamit.crstian.me
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.
 stars: 13
 forks: 0
+commits: 125
+releases: 19
 logo: ./logo.webp
 # VS Code extension; its downloads (Open VSX + VS Code Marketplace) are read at build time.
 vscodeExtension: Crstian.llamit

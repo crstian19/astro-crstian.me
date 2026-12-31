@@ -9,11 +9,14 @@ tags:
 - Lovelace
 - Dashboard
 - Smart Home
+languages: [JavaScript]
 repoUrl: https://github.com/crstian19/ha-living-cards
 icon: 'icon-[simple-icons--homeassistant]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.
 stars: 0
 forks: 0
+commits: 15
+releases: 2
 ---
 
 ![Washing machine, light panels and air fryer cards, animated](https://raw.githubusercontent.com/crstian19/ha-living-cards/main/assets/animation.webp)

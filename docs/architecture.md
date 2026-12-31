@@ -35,7 +35,8 @@ flowchart LR
 |---|---|---|
 | `/` | `src/pages/index.astro` | Hero, projects bento, blog posts, tech stack, contact |
 | `/work` | `src/pages/work/index.astro` | One section per role, sticky dates, skills per role |
-| `/projects` | `src/pages/projects/index.astro` | Static grid; Newest / Most stars sort (`?sort=stars`) |
+| `/projects` | `src/pages/projects/index.astro` | Featured cards and full list, with a button to the graph (also in the header's Projects menu, `MENU` in `LINKS`); Newest / Most stars sort (`?sort=stars`) |
+| `/projects/graph` | `src/pages/projects/graph.astro` | The projects as a graph, full screen, on the sky without stars |
 | `/projects/<slug>` | `src/pages/projects/[...slug].astro` | Logo, metadata and the project's markdown |
 | `/search` | `src/pages/search/index.astro` | Fuse.js search over the projects (Svelte island) |
 | `/legal/<slug>` | `src/pages/legal/[...slug].astro` | Terms and privacy |
@@ -59,6 +60,8 @@ The look is shared with the blog (`~/Dev/My-blog`, Astro Litos theme):
 1. **Nebula**: a full-screen fbm shader in the brand colours with a Milky Way band.
 2. **Stars**: about 7k point sprites, denser along the band, with twinkle, mouse parallax and a scroll dolly.
 3. **Shooting stars**: a short streak now and then.
+
+The stars are off by default; visitors turn them on with the header's button (`StarsToggle.astro`, `src/scripts/stars.js`), next to the one that stops the motion. The choice is kept in `localStorage` and applies to every page.
 
 The canvas is opaque and *is* the page background (black or near-white). It pauses on hidden tabs, renders one frame under `prefers-reduced-motion` and caps the pixel ratio at 1.5. The nebula, the expensive part, renders at half resolution every other frame into a texture stretched over the screen; the stars stay at full resolution.
 
@@ -86,8 +89,18 @@ The canvas is opaque and *is* the page background (black or near-white). It paus
 |---|---|---|---|
 | Stars, forks | `api.github.com/repos/<owner>/<repo>` | `stars` / `forks` in the frontmatter | Counted up by `GithubCounts.astro`; re-asked to GitHub only when the build is over 12 h old (1 h `localStorage` cache) |
 | Container pulls | "Total downloads" on the GHCR package page | `pulls` in the frontmatter | Build time only: the page can't be fetched cross-origin |
+| Commits, releases | The repo page on github.com (one request, outside the API's 60 an hour) | `commits` / `releases` in the frontmatter | Build time only |
 
 Card logos are files next to each project (`logo.webp`), built by `scripts/project-logo.ts`. See [Content](./content.md).
+
+## Project graph
+
+`ProjectGraph.astro` shows the projects on `/projects/graph` like Obsidian's graph view. `src/lib/project-graph.ts` holds the logic, tested in `tests/project-graph.test.ts`:
+
+- **Build time** (`buildGraph`): one ball per project, its area following commits + 5 × releases, and one small node (hub) per topic or per language. Topics are written by hand in `src/lib/project-themes.ts`, each with the reason its projects belong together; tags only say what they are built with.
+- **Browser** (`createPhysics`): a d3-force simulation (springs, repulsion, collisions, edges that bounce); changing between topic and language swaps the hubs and links and keeps the balls, so they move to their new places. It is stepped at 60 Hz on any screen. Balls can be dragged and thrown, and keep the speed of the drag.
+- The balls are plain links placed over an SVG with the lines, so keyboard and screen readers work; hubs and lines are `aria-hidden`, and each link names its topics and languages.
+- The physics loads when the graph comes on screen and only runs while it is visible. Under reduced motion it draws the settled layout and doesn't drag. Without JavaScript, or if the physics can't load, a line points to the list instead.
 
 ## Key decisions
 

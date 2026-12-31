@@ -11,11 +11,14 @@ tags:
 - Gluetun
 - VPN
 - DevOps
+languages: [Go]
 repoUrl: https://github.com/crstian19/gluetun-exporter
 icon: 'icon-[simple-icons--wireguard]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.
 stars: 3
 forks: 1
+commits: 47
+releases: 7
 logo: ./logo.webp
 # Container image; its total downloads are read from the GHCR package page at build time.
 dockerImage: ghcr.io/crstian19/gluetun-exporter

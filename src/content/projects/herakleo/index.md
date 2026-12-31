@@ -12,11 +12,14 @@ tags:
 - IPTV
 - Desktop
 - Linux
+languages: [Go, TypeScript, Svelte]
 repoUrl: https://github.com/crstian19/herakleo
 icon: 'icon-[simple-icons--go]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.
 stars: 0
 forks: 0
+commits: 106
+releases: 11
 logo: ./logo.webp
 ---
 

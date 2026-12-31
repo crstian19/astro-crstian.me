@@ -4,7 +4,7 @@
 
 <button
   type="button"
-  class="theme-toggle relative size-5 flex items-center justify-center cursor-pointer text-foreground/70 hover:text-foreground transition-transform hover:scale-105 active:scale-90"
+  class="theme-toggle hit relative size-5 flex items-center justify-center cursor-pointer text-foreground/70 hover:text-foreground transition-transform hover:scale-105 active:scale-90"
   aria-label="Toggle theme"
   title="Toggle theme"
 >
@@ -45,7 +45,12 @@
 
   function sync(pref?: Pref) {
     // The view transition stores the theme asynchronously, so the click passes the new value in.
-    document.documentElement.dataset.themePref = pref ?? (window as any).__theme?.getStoredTheme() ?? "dark";
+    const current: Pref = pref ?? (window as any).__theme?.getStoredTheme() ?? "dark";
+    document.documentElement.dataset.themePref = current;
+    document.querySelectorAll<HTMLButtonElement>(".theme-toggle").forEach((button) => {
+      button.title = `Theme: ${current}. Switch to ${NEXT[current]}`;
+      button.setAttribute("aria-label", button.title);
+    });
   }
 
   function init() {
