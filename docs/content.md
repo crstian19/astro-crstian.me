@@ -81,7 +81,7 @@ The body is a bullet list of what the job involved. The newest role is marked "C
 
 ## Stack and socials
 
-- **Tech & tools** groups and their tools: `rings` in `src/components/TechOrbit.astro`. Names and links come from `STACK` in `src/consts.ts`; logos from `public/stack.svg`. Both follow the blog: when the blog's stack changes, copy its sprite and update `STACK`.
+- **Tech & tools** groups and their tools: `rings` in `src/components/TechOrbit.astro` (the home page section that shows it is hidden for now, commented out in `src/pages/index.astro`). Names and links come from `STACK` in `src/consts.ts`; logos from `public/stack.svg`. Both follow the blog: when the blog's stack changes, copy its sprite and update `STACK`.
 - **Socials**: `SOCIALS` in `src/consts.ts`, with Remix icons (`icon-[ri--…]`), in the blog's order.
 
 ## Legal pages

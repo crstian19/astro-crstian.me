@@ -33,7 +33,7 @@ flowchart LR
 
 | Route | File | Notes |
 |---|---|---|
-| `/` | `src/pages/index.astro` | Hero, projects bento, blog posts, tech stack, contact |
+| `/` | `src/pages/index.astro` | Hero, projects bento, blog posts, contact (the tech stack section is hidden for now) |
 | `/work` | `src/pages/work/index.astro` | One section per role, sticky dates, skills per role |
 | `/projects` | `src/pages/projects/index.astro` | Static grid; Newest / Most stars sort (`?sort=stars`) |
 | `/projects/<slug>` | `src/pages/projects/[...slug].astro` | Logo, metadata and the project's markdown |
@@ -72,6 +72,8 @@ The canvas is opaque and *is* the page background (black or near-white). It paus
 - It only animates while on screen and draws a still frame under reduced motion.
 
 ## Tech & tools
+
+The home page section that hosts this is hidden for now: the block is commented out in `src/pages/index.astro`. The components stay.
 
 `TechOrbit.astro` renders the legend (three group cards, the blog's groups) and a Cloud / Orbit switch, remembered in `localStorage`:
 
