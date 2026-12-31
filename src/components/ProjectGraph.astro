@@ -153,19 +153,14 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
       padding: 6rem 2.5rem 1rem;
     }
   }
-  /* Room for two lines, so the stage doesn't resize when the text changes. */
+  /* Reserve space for long summaries, so the stage doesn't resize when the text changes. */
   .caption {
     width: 100%;
     max-width: 28rem;
-    min-height: 2.5rem;
+    min-height: 3.75rem;
     line-height: 1.25rem;
   }
   .caption [data-caption] {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
     color: oklch(var(--foreground));
   }
   .caption [hidden] {
@@ -174,7 +169,10 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
   @media (max-width: 639px) {
     /* A narrow stage has to be taller, or the names don't fit. */
     .graph {
-      min-height: 880px;
+      min-height: 920px;
+    }
+    .caption {
+      min-height: 5rem;
     }
   }
   @media (min-width: 1024px) {

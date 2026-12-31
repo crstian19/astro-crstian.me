@@ -15,7 +15,8 @@ Each project is a folder: `src/content/projects/<slug>/index.md`, plus its `logo
 | Field | Required | Notes |
 |---|---|---|
 | `title` | yes | Card and page title |
-| `summary` | yes | One sentence for the card |
+| `summary` | yes | Full description for cards, project pages, the graph, search and social images |
+| `short` | yes | Project row description. Cut the summary to 60 characters or fewer, keeping the original words in order. |
 | `date` | yes | Release date, e.g. `"Mar 12 2026"`; the "All projects" list sorts by it |
 | `tags` | yes | List of strings, shown as tags |
 | `languages` | yes | What the code is written in, main language first, e.g. `[Go, Svelte]`; connects the project in the graph by language |
@@ -37,7 +38,8 @@ The body is the project's page, in Markdown. Its first image is usually the READ
 ```yaml
 ---
 title: "Tesdash"
-summary: "Self-hosted static dashboard for Tesla's in-car browser"
+summary: "Self-hosted static dashboard for Tesla's in-car browser: launch streaming, music, sports and more in fullscreen with a single tap"
+short: "Static dashboard for Tesla's in-car browser"
 date: "Mar 12 2026"
 tags: [Astro, Svelte, Docker]
 languages: [Astro, TypeScript]

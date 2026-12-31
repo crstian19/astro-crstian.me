@@ -1,6 +1,7 @@
 ---
 title: "Tesdecrypt"
-summary: "Decrypt a drive of Tesla dashcam clips on your computer."
+summary: "Batch-decrypt Tesla 2026.20+ encrypted dashcam and Sentry Mode clips locally, in parallel. A Go port with a Charm CLI"
+short: "Batch-decrypt Tesla dashcam and Sentry Mode clips locally"
 date: "Jul 30 2026"
 draft: false
 tags:

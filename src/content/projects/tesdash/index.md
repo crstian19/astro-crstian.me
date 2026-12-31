@@ -1,6 +1,7 @@
 ---
 title: "Tesdash"
-summary: "Open apps in fullscreen from the Tesla browser."
+summary: "Self-hosted static dashboard for Tesla's in-car browser: launch streaming, music, sports and more in fullscreen with a single tap"
+short: "Static dashboard for Tesla's in-car browser"
 date: "Mar 12 2026"
 draft: false
 tags:

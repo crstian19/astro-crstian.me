@@ -1,6 +1,7 @@
 ---
 title: "Llamit"
-summary: "Write commit messages in VS Code with a local Ollama model."
+summary: "AI-powered VS Code extension for generating semantic commit messages using local Ollama LLM"
+short: "AI-powered VS Code extension for generating commit messages"
 date: "Feb 07 2026"
 draft: false
 tags:

@@ -1,6 +1,7 @@
 ---
 title: "Aceplay"
-summary: "Open Ace Stream links on Linux from a browser or terminal."
+summary: "Modern Go reimplementation of acestream-launcher: play Ace Stream links directly from your browser or terminal with an elegant TUI"
+short: "Go reimplementation of acestream-launcher"
 date: "Feb 18 2026"
 draft: false
 tags:

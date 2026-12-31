@@ -1,10 +1,11 @@
 ---
 title: "sealbox"
-summary: "Share a password or file through a link that opens only once."
+summary: "Self-hosted one-time secret sharing with end-to-end encryption: the link opens exactly once, and secret requests use post-quantum hybrid encryption"
+short: "Self-hosted one-time secret sharing"
 flow: ["Browser encrypts", "Server stores", "Recipient opens once"]
 date: "Dec 16 2026"
 draft: false
-featured: 2
+featured: 1
 tags:
 - Go
 - SvelteKit

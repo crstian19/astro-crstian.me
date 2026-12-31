@@ -1,6 +1,6 @@
 ---
 /**
- * One line of the "All projects" list on /projects: logo, name and summary,
+ * One line of the "All projects" list on /projects: logo, name and short description,
  * the first tags, stars and the date. The name is the row's link, stretched
  * over the whole row; the GitHub link sits above it.
  */
@@ -45,7 +45,7 @@ const logo = entry.cardLogo;
     >
       {project.title}
     </a>
-    <p class="col-span-3 row-start-2 text-sm text-muted-foreground line-clamp-2">{project.summary}</p>
+    <p class="col-span-3 row-start-2 text-sm text-muted-foreground">{project.short}</p>
   </div>
 
   <ul class="hidden xl:flex shrink-0 gap-1.5">

@@ -1,6 +1,7 @@
 ---
 title: "TeslaMate Achievements"
-summary: "Explore driving milestones from TeslaMate in Grafana."
+summary: "Gamification system for TeslaMate that transforms driving data into achievements and interactive statistics"
+short: "Gamification system for TeslaMate"
 date: "Dec 15 2025"
 draft: false
 tags:

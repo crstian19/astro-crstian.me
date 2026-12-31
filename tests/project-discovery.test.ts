@@ -57,3 +57,13 @@ test("only consecutive roles with the same employer share a heading", () => {
 	const roles = ["A", "A", "B", "A"].map(company => ({ data: { company } }));
 	expect(groupRoles(roles)).toEqual([roles.slice(0, 2), [roles[2]], [roles[3]]]);
 });
+
+test("every project has a short description of at most 60 characters", async () => {
+	for (const path of new Bun.Glob("src/content/projects/**/index.md").scanSync()) {
+		const frontmatter = (await Bun.file(path).text()).split(/^---$/m)[1];
+		const { short } = Bun.YAML.parse(frontmatter);
+		expect(short, path).toBeString();
+		expect(short.trim(), path).not.toBeEmpty();
+		expect(short.length, path).toBeLessThanOrEqual(60);
+	}
+});

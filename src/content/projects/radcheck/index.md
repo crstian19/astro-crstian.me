@@ -1,6 +1,7 @@
 ---
 title: "radcheck"
-summary: "Check Spanish radiology reports for contradictions locally."
+summary: "Small local LLM that reviews Spanish radiology reports before they are signed and flags internal inconsistencies, like a linter for reports"
+short: "Local LLM that reviews Spanish radiology reports"
 flow: ["Spanish report", "Local model", "JSON error list"]
 date: "Nov 01 2026"
 draft: false

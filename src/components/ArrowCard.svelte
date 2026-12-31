@@ -101,17 +101,6 @@
 		{project.summary}
 	</p>
 
-	{#if featured && project.flow}
-		<ol class="relative my-auto grid grid-cols-2 sm:grid-cols-4 gap-3 py-7" aria-label="How it works">
-			{#each project.flow as step, i}
-				<li class="border-t border-primary/40 pt-3">
-					<span class="block text-xs font-mono text-primary mb-2" aria-hidden="true">0{i + 1}</span>
-					{step}
-				</li>
-			{/each}
-		</ol>
-	{/if}
-
 	<ul class="relative mt-auto pt-5 flex flex-wrap gap-1.5">
 		{#each project.tags.slice(0, featured ? 8 : 4) as tag}
 			<li class="tag">{tag}</li>

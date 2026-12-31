@@ -1,6 +1,7 @@
 ---
 title: "pi-crstian"
-summary: "Set model roles, job limits and Git checks in pi."
+summary: "Extensions for the pi coding agent: model discovery for OpenAI-compatible providers, model roles, git guards, background jobs, a time and cost budget and model fallback"
+short: "Extensions for the pi coding agent"
 date: "Dec 18 2026"
 draft: false
 tags:

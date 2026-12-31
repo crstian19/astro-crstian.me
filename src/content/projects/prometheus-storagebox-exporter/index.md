@@ -1,6 +1,7 @@
 ---
 title: "Prometheus Storage Box Exporter"
-summary: "Monitor Hetzner Storage Box quotas and snapshots in Prometheus."
+summary: "Prometheus exporter for Hetzner Storage Box with comprehensive storage, access, and snapshot metrics"
+short: "Prometheus exporter for Hetzner Storage Box"
 date: "Dec 07 2025"
 draft: false
 tags:

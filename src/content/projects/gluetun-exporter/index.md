@@ -1,10 +1,10 @@
 ---
 title: "Gluetun Exporter"
-summary: "Track VPN outages, IP changes and traffic in Prometheus."
+summary: "Prometheus exporter for Gluetun: VPN status, public IP, and network traffic metrics"
+short: "Prometheus exporter for Gluetun"
 flow: ["Gluetun", "Exporter", "Prometheus", "Grafana"]
 date: "Mar 22 2026"
 draft: false
-featured: 1
 tags:
 - Go
 - Prometheus

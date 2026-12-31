@@ -22,6 +22,7 @@ const projects = defineCollection({
 		z.object({
 			title: z.string(),
 			summary: z.string(),
+			short: z.string().trim().min(1).max(60),
 			flow: z.array(z.string()).optional(),
 			date: z.coerce.date(),
 			tags: z.array(z.string()),

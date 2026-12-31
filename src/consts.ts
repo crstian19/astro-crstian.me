@@ -3,7 +3,7 @@ import type { Site, Page, Links, Socials } from "@types";
 // Global
 export const SITE: Site = {
 	TITLE: "Cristian Gutiérrez",
-	DESCRIPTION: "Cristian Gutiérrez runs Kubernetes and GPU inference at Helmcode. Explore his work in reliability engineering and his open-source tools.",
+	DESCRIPTION: "Cristian Gutiérrez, SRE / AI Platform Engineer. Kubernetes, observability, LLM inference platforms and a homelab with too many clusters.",
 	AUTHOR: "Cristian Gutiérrez",
 	EMAIL: "hello@crstian.me",
 };

@@ -43,17 +43,18 @@ const posts = await getLatestPosts(3);
             <span class="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full size-2 bg-emerald-400"></span>
           </span>
-          Helmcode · Murcia, Spain
+          SRE @ Helmcode · Murcia, Spain
         </div>
         <h1 class="hero-in mt-6 display leading-[0.95]" style="--i:1">
           <span class="block text-6xl sm:text-7xl xl:text-8xl">Cristian</span>
           <span class="block text-6xl sm:text-7xl xl:text-8xl gradient-text w-fit pb-2">Gutiérrez</span>
         </h1>
         <p class="hero-in mt-5 text-xl sm:text-2xl font-medium" style="--i:2">SRE / AI Platform Engineer</p>
-        <div class="hero-in mt-5 max-w-lg text-base sm:text-lg text-muted-foreground text-pretty leading-relaxed space-y-3" style="--i:3">
-          <p>I run Kubernetes in production at Helmcode and build the API that serves language models on our GPUs. I tune vLLM, set up alerts and look after PostgreSQL.</p>
-          <p>At home I run three clusters and build open-source tools.</p>
-        </div>
+        <p class="hero-in mt-5 max-w-lg text-base sm:text-lg text-muted-foreground text-pretty leading-relaxed" style="--i:3">
+          I enjoy running infrastructure as an SRE, both at work and at home, where I have three clusters in my homelab. Lately I
+          spend my days on LLM inference: GPUs, vLLM and the platform around it. I try to make every tool I build open source and
+          give back to the community as much as I can 💜
+        </p>
         <div class="hero-in mt-8 flex flex-wrap items-center gap-3" style="--i:4">
           <a href="/work" class="hit btn-primary !px-5 !py-3">View my work <span aria-hidden="true">&rarr;</span></a>
           <a href={`mailto:${SITE.EMAIL}`} class="hit btn-ghost !px-5 !py-3 bg-background/30 backdrop-blur-sm">Get in touch</a>

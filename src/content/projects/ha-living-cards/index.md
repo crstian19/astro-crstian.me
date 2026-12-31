@@ -1,6 +1,7 @@
 ---
 title: "Living Cards"
-summary: "See device activity on animated Home Assistant cards."
+summary: "Animated Home Assistant dashboard cards that show what your home is doing: the drum fills while the washer runs and the blind on screen follows the real one"
+short: "Animated Home Assistant dashboard cards"
 date: "Dec 28 2026"
 draft: false
 tags:

@@ -1,6 +1,8 @@
 ---
 title: "Herakleo"
-summary: "Search IPTV playlists and open channels in mpv or VLC."
+summary: "Fast IPTV player for Linux, Windows and macOS that opens M3U and Xtream Codes lists and plays them in mpv or VLC"
+short: "Fast IPTV player for Linux, Windows and macOS"
+featured: 2
 date: "Oct 28 2026"
 draft: false
 tags:

@@ -1,6 +1,7 @@
 ---
 title: "aire.wurcia"
-summary: "See when air pollution in Murcia exceeded WHO guidelines."
+summary: "How clean the air in Murcia really is: days above the WHO guideline, the rules the city and the region have missed, and a guided way to file a complaint"
+short: "How clean the air in Murcia really is"
 date: "Dec 29 2026"
 draft: false
 tags:

@@ -11,6 +11,7 @@ export function projectCard({ title, summary, tags }: { title: string; summary: 
 		if (line.length > 49 && lines[last]) lines.push(word);
 		else lines[last] = line;
 	}
+	const compact = lines.length > 3;
 	const size = Math.min(92, Math.floor(1600 / title.length));
 	return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
 		<defs>
@@ -24,7 +25,7 @@ export function projectCard({ title, summary, tags }: { title: string; summary: 
 			<text x="78" y="106" font-size="32">Cristian Gutiérrez</text>
 			<text x="1120" y="106" text-anchor="end" font-size="30">crstian.me</text>
 			<text x="76" y="270" font-size="${size}" font-weight="bold" fill="url(#color)">${escapeXml(title)}</text>
-			${lines.slice(0, 3).map((line, i) => `<text x="80" y="${350 + 47 * i}" font-size="36">${escapeXml(line)}</text>`).join("")}
+			${lines.map((line, i) => `<text x="80" y="${350 + (compact ? 40 : 47) * i}" font-size="${compact ? 32 : 36}">${escapeXml(line)}</text>`).join("")}
 			<path d="M80 505H1120" stroke="#756499"/>
 			<text x="80" y="565" fill="#cfb9ff" font-size="28">${escapeXml(tags.slice(0, 4).join("   ·   "))}</text>
 		</g>

@@ -1,6 +1,7 @@
 ---
 title: "herdr-focus-resume"
-summary: "Save memory by resuming Herdr panes only when you open them."
+summary: "Herdr plugin that resumes each coding agent pane when you focus it, not all at once after a server restart"
+short: "Herdr plugin that resumes each pane when you focus it"
 date: "Nov 23 2026"
 draft: false
 tags:
