@@ -5,6 +5,9 @@ import HeaderLink from "@components/base/HeaderLink.astro";
 import ThemeToggle from "@components/base/ThemeToggle.astro";
 import MotionToggle from "@components/base/MotionToggle.astro";
 import StarsToggle from "@components/base/StarsToggle.astro";
+import { cn } from "@lib/utils";
+
+const path = Astro.url.pathname.replace(/\/$/, "");
 ---
 
 <header id="site-header" class="fixed inset-x-0 top-0 z-50 transition-all duration-300">
@@ -19,7 +22,7 @@ import StarsToggle from "@components/base/StarsToggle.astro";
       {
         LINKS.filter((link) => link.HREF !== "/").map((link) => {
           const external = link.HREF.startsWith("http");
-          return (
+          const item = (
             <HeaderLink href={link.HREF} external={external} reload={link.RELOAD}>
               {link.TEXT}
               {external && (
@@ -28,6 +31,24 @@ import StarsToggle from "@components/base/StarsToggle.astro";
                 </svg>
               )}
             </HeaderLink>
+          );
+          if (!link.MENU) return item;
+          return (
+            <div class="nav-item relative">
+              {item}
+              <div class="nav-menu">
+                <ul>
+                  {link.MENU.map(({ TEXT, HREF, ICON }) => (
+                    <li>
+                      <a href={HREF} aria-current={path === HREF ? "page" : undefined}>
+                        <span class={cn(ICON, "size-4 shrink-0")} aria-hidden="true" />
+                        {TEXT}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           );
         })
       }
@@ -54,6 +75,67 @@ import StarsToggle from "@components/base/StarsToggle.astro";
   .nav-pill :global(a) {
     border-radius: 9999px;
   }
+
+  /* Menu under a link: opens on hover and keyboard focus, Escape closes it (script below). */
+  .nav-menu {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    translate: -50% -0.25rem;
+    padding-top: 0.75rem; /* keeps the pointer inside on its way down */
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.15s ease,
+      translate 0.15s ease,
+      visibility 0.15s;
+  }
+  .nav-menu ul {
+    min-width: 10rem;
+    padding: 0.25rem;
+    border: 1px solid oklch(var(--foreground) / 0.12);
+    border-radius: 0.875rem;
+    background: oklch(var(--background) / 0.95);
+    box-shadow: 0 12px 32px -12px oklch(0% 0 0 / 0.5);
+  }
+  .nav-menu a {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: oklch(var(--foreground) / 0.7);
+    transition:
+      color 0.15s,
+      background-color 0.15s;
+  }
+  .nav-menu a:hover,
+  .nav-menu a:focus-visible {
+    background: oklch(var(--accent));
+    color: oklch(var(--foreground));
+  }
+  .nav-menu a[aria-current] {
+    color: oklch(var(--primary));
+  }
+  .nav-item:not([data-closed]):has(:focus-visible) .nav-menu {
+    opacity: 1;
+    visibility: visible;
+    translate: -50% 0;
+  }
+  @media (hover: hover) {
+    .nav-item:not([data-closed]):hover .nav-menu {
+      opacity: 1;
+      visibility: visible;
+      translate: -50% 0;
+    }
+  }
+  :global(html[data-motion="reduce"]) .nav-menu {
+    transition: none;
+  }
+
   #site-header.scrolled {
     background: oklch(var(--background) / 0.55);
     backdrop-filter: blur(14px);
@@ -70,6 +152,28 @@ import StarsToggle from "@components/base/StarsToggle.astro";
   function onScroll() {
     document.getElementById("site-header")?.classList.toggle("scrolled", window.scrollY > 24);
   }
+
+  // Escape closes the open menu until the pointer or the focus comes back.
+  function bindMenus() {
+    document.querySelectorAll<HTMLElement>(".nav-item:not([data-bound])").forEach((item) => {
+      item.dataset.bound = "1";
+      const reset = () => item.removeAttribute("data-closed");
+      item.addEventListener("pointerleave", reset);
+      item.addEventListener("focusout", (e) => !item.contains(e.relatedTarget as Node | null) && reset());
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    document.querySelectorAll<HTMLElement>(".nav-item").forEach((item) => {
+      if (!item.matches(":hover, :focus-within")) return;
+      // The focused link is about to be hidden: go back to the one that opened the menu.
+      if (item.querySelector(".nav-menu")!.contains(document.activeElement)) item.querySelector("a")!.focus();
+      item.toggleAttribute("data-closed", true);
+    });
+  });
+  bindMenus();
+  document.addEventListener("astro:page-load", bindMenus);
+
   window.addEventListener("scroll", onScroll, { passive: true });
   document.addEventListener("astro:page-load", onScroll);
   onScroll();

@@ -12,6 +12,8 @@ export type Links = {
 	HREF: string;
 	/** Not an Astro page (e.g. /talks, redirected to another project): load it in full, no client router. */
 	RELOAD?: boolean;
+	/** Shown in a menu under the link on hover and keyboard focus. Touch screens don't get it: link these pages from HREF too. */
+	MENU?: { TEXT: string; HREF: string; ICON: string }[];
 }[];
 
 export type Socials = {
