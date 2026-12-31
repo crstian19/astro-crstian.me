@@ -38,6 +38,10 @@ export const LINKS: Links = [
 	{
 		TEXT: "Projects",
 		HREF: "/projects",
+		MENU: [
+			{ TEXT: "All projects", HREF: "/projects", ICON: "icon-[ph--list-bullets]" },
+			{ TEXT: "Graph", HREF: "/projects/graph", ICON: "icon-[ph--graph]" },
+		],
 	},
 	// Talks lives at /talks/ (redirected to the talks project, public/_redirects).
 	{

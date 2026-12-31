@@ -35,7 +35,7 @@ flowchart LR
 |---|---|---|
 | `/` | `src/pages/index.astro` | Hero, projects bento, blog posts, tech stack, contact |
 | `/work` | `src/pages/work/index.astro` | One section per role, sticky dates, skills per role |
-| `/projects` | `src/pages/projects/index.astro` | Featured cards and full list, with a button to the graph; Newest / Most stars sort (`?sort=stars`) |
+| `/projects` | `src/pages/projects/index.astro` | Featured cards and full list, with a button to the graph (also in the header's Projects menu, `MENU` in `LINKS`); Newest / Most stars sort (`?sort=stars`) |
 | `/projects/graph` | `src/pages/projects/graph.astro` | The projects as a graph, full screen, on the sky without stars |
 | `/projects/<slug>` | `src/pages/projects/[...slug].astro` | Logo, metadata and the project's markdown |
 | `/search` | `src/pages/search/index.astro` | Fuse.js search over the projects (Svelte island) |
