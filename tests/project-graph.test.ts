@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { parseActivity } from "../src/lib/github";
-import { buildGraph, createPhysics, languageGroups, projectRadii } from "../src/lib/project-graph";
+import { type Graph, buildGraph, createPhysics as createPhysicsWith, languageGroups, projectRadii } from "../src/lib/project-graph";
 import { THEMES } from "../src/lib/project-themes";
 
 const project = (id: string, commits = 10, releases = 0) => ({ id, commits, releases });
@@ -103,6 +103,14 @@ describe("createPhysics", () => {
 	const graph = buildGraph(projects, THEMES, "topic");
 	const byLanguage = buildGraph(projects, languageGroups(projects), "language", 1);
 
+	/** About the size the names have on the page: up to 5.5rem wide on phones and 8rem on the rest, then a new line. */
+	const labelOf = (width: number) => (id: string) => {
+		const [char, max, line] = width < 600 ? [6, 88, 14] : [6.6, 128, 16];
+		const full = id.replace(/^\w+:/, "").length * char;
+		return { width: Math.min(full, max), height: Math.ceil(full / max) * line };
+	};
+	const createPhysics = (g: Graph, width: number, height: number) => createPhysicsWith(g, width, height, labelOf(width));
+
 	function expectSettled({ bodies }: ReturnType<typeof createPhysics>, width: number, height: number) {
 		for (const b of bodies) {
 			expect(b.x).toBeGreaterThanOrEqual(b.radius - 1);
@@ -142,6 +150,34 @@ describe("createPhysics", () => {
 					}
 				}
 			}
+		});
+	}
+
+	for (const [name, width, height] of [["wide", 1840, 860], ["desktop", 1080, 640], ["tablet", 700, 600], ["phone", 358, 670], ["small phone", 288, 670]] as const) {
+		test(`names don't cover each other or another ball (${name})`, () => {
+			const { bodies, simulation, show } = createPhysics(graph, width, height);
+			const expectReadable = () => {
+				simulation.tick(600);
+				const covered: string[] = [];
+				for (const a of bodies) {
+					const size = labelOf(width)(a.id);
+					const [left, top] = [a.x - size.width / 2, a.y + a.radius + 4];
+					for (const b of bodies) {
+						if (a === b) continue;
+						const other = labelOf(width)(b.id);
+						const dx = Math.min(left + size.width, b.x + other.width / 2) - Math.max(left, b.x - other.width / 2);
+						const dy = Math.min(top + size.height, b.y + b.radius + 4 + other.height) - Math.max(top, b.y + b.radius + 4);
+						if (dx > 2 && dy > 2) covered.push(`${a.id} / ${b.id}`);
+						const nearX = Math.max(left, Math.min(b.x, left + size.width));
+						const nearY = Math.max(top, Math.min(b.y, top + size.height));
+						if (Math.hypot(nearX - b.x, nearY - b.y) < b.radius - 2) covered.push(`${a.id} under ${b.id}`);
+					}
+				}
+				expect(covered).toEqual([]);
+			};
+			expectReadable();
+			show(byLanguage);
+			expectReadable();
 		});
 	}
 

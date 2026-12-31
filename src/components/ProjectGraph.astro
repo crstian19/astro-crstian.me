@@ -7,8 +7,8 @@
  * connections, and the balls move to their new places. Balls can be dragged and
  * thrown; hovering or focusing one lights up what it is connected to.
  *
- * The balls are plain links, so they work with the keyboard; the lines and the
- * hubs are decoration (each link names its topics and languages).
+ * The balls are plain links and the hubs plain buttons, so both work with the
+ * keyboard and say in words what the lines show (what each one is connected to).
  */
 import type { CollectionEntry } from "astro:content";
 import { type CardLogo, logoFits } from "@lib/logos";
@@ -35,6 +35,7 @@ const hubs = new Map<string, { name: string; about: string }>([
   ...languages.map(({ name, projects }) => [`language:${name}`, { name, about: projects.length === 1 ? `1 project uses ${name}.` : `${projects.length} projects use ${name}.` }] as const),
 ]);
 const hubsOf = (id: string) => modes.flatMap(([, { links }]) => links.filter((link) => link.source === id).map((link) => hubs.get(link.target)!.name));
+const membersOf = (hub: string) => modes.flatMap(([, { links }]) => links.filter((link) => link.target === hub).map((link) => byId.get(link.source)!.data.title));
 const byId = new Map(projects.map((project) => [project.id, project]));
 const plural = (n: number, word: string) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
 const activity = ({ commits, releases }: { commits: number; releases: number }) =>
@@ -44,15 +45,15 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
 <section class="graph" aria-labelledby="graph-heading" data-project-graph={JSON.stringify(graphs)}>
   <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
     <div>
-      <a href="/projects" class="link-muted inline-flex items-center gap-1.5 text-sm">
+      <a href="/projects" class="link-muted hit inline-flex items-center gap-1.5 text-sm">
         <span class="icon-[ph--arrow-left] size-4" aria-hidden="true"></span>
         All projects
       </a>
       <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
         <h1 id="graph-heading" class="display text-3xl sm:text-4xl">How they connect</h1>
         <div class="by-switch flex rounded-full border border-foreground/10 bg-background/40 p-1 font-mono text-xs" role="group" aria-label="Connect projects by">
-          <button type="button" data-by="topic" aria-pressed="true" class="rounded-full px-3 py-1 transition-colors">By topic</button>
-          <button type="button" data-by="language" aria-pressed="false" class="rounded-full px-3 py-1 transition-colors">By language</button>
+          <button type="button" data-by="topic" aria-pressed="true" class="hit rounded-full px-3 py-1 transition-colors">By topic</button>
+          <button type="button" data-by="language" aria-pressed="false" class="hit rounded-full px-3 py-1 transition-colors">By language</button>
         </div>
       </div>
     </div>
@@ -67,18 +68,6 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
     <svg aria-hidden="true">
       {modes.map(([mode, { links }]) => <g data-mode={mode} class:list={[mode !== "topic" && "off"]}>{links.map(() => <line />)}</g>)}
     </svg>
-    {
-      modes.map(([mode, { nodes }]) =>
-        nodes
-          .filter((node) => node.kind === "hub")
-          .map((node) => (
-            <span class="node hub-node" data-node={node.id} data-about={hubs.get(node.id)!.about} aria-hidden="true" hidden={mode !== "topic"}>
-              <span class="ball" />
-              <span class="label">{hubs.get(node.id)!.name}</span>
-            </span>
-          )),
-      )
-    }
     {
       projectNodes.map((node) => {
         const project = byId.get(node.id)!;
@@ -114,6 +103,21 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
           </a>
         );
       })
+    }
+    {
+      modes.map(([mode, { nodes }]) =>
+        nodes
+          .filter((node) => node.kind === "hub")
+          .map((node) => {
+            const { name, about } = hubs.get(node.id)!;
+            return (
+              <button type="button" class="node hub-node" data-node={node.id} data-about={about} aria-label={`${name}. ${about} ${membersOf(node.id).join(", ")}.`} hidden={mode !== "topic"}>
+                <span class="ball" />
+                <span class="label">{name}</span>
+              </button>
+            );
+          }),
+      )
     }
   </div>
   <noscript>
@@ -156,7 +160,13 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
   .caption [hidden] {
     display: none;
   }
-  @media (min-width: 640px) {
+  @media (max-width: 639px) {
+    /* A narrow stage has to be taller, or the names don't fit. */
+    .graph {
+      min-height: 880px;
+    }
+  }
+  @media (min-width: 1024px) {
     .caption {
       display: flex;
       align-items: flex-end;
@@ -166,7 +176,8 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
   }
   .by-switch [aria-pressed="true"] {
     background: oklch(var(--primary) / 0.15);
-    color: oklch(var(--primary));
+    /* A bit darker than the primary on light, and lighter on dark: it sits on its own tint. */
+    color: color-mix(in oklab, oklch(var(--primary)), oklch(var(--foreground)) 30%);
   }
   .by-switch button:not([aria-pressed="true"], :hover) {
     color: oklch(var(--muted-foreground));
@@ -264,7 +275,10 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
     border-color: oklch(var(--primary));
     box-shadow: 0 0 40px -6px oklch(var(--brand) / 0.8);
   }
-  .project-node:focus-visible .ball {
+  .project-node {
+    z-index: 1; /* over the hubs, which come later in the page */
+  }
+  .node:focus-visible .ball {
     outline: 2px solid oklch(var(--ring));
     outline-offset: 3px;
   }
@@ -312,12 +326,15 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
   .hub-node .ball {
     background: oklch(var(--primary) / 0.75);
   }
-  .hub-node .ball::before {
-    /* Bigger target than the dot. */
+  /* Small balls and dots take taps from a bit further out: at least 44px and 32px. */
+  .ball::before {
     content: "";
     position: absolute;
-    inset: -8px;
+    inset: min(0px, calc(var(--r) - 22px));
     border-radius: 50%;
+  }
+  .hub-node .ball::before {
+    inset: calc(var(--r) - 16px);
   }
   .hub-node.lit .ball {
     background: oklch(var(--primary));
@@ -338,6 +355,9 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
     line-height: 1rem;
     color: oklch(var(--foreground));
     transition: color 0.25s;
+    /* Keeps the name readable where a line runs behind it. */
+    --halo: oklch(var(--background));
+    text-shadow: 0 0 2px var(--halo), 0 0 2px var(--halo), 0 0 3px var(--halo), 0 0 4px var(--halo);
   }
   .hub-node .label {
     top: calc(var(--r) + 2px);
@@ -382,6 +402,24 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
   line.lit {
     stroke: oklch(var(--primary) / 0.8);
   }
+
+  /* Windows contrast themes drop backgrounds: draw the lines and the dots with their colours. */
+  @media (forced-colors: active) {
+    line {
+      stroke: CanvasText;
+    }
+    line.lit {
+      stroke: Highlight;
+      stroke-width: 2;
+    }
+    .hub-node .ball {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+    .label {
+      text-shadow: none;
+    }
+  }
 </style>
 
 <script>
@@ -407,22 +445,31 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
     let height = stage.clientHeight;
     const graphs = JSON.parse(section.dataset.projectGraph!) as Record<Mode, Graph>;
     let mode = modeFromUrl();
-    const { bodies, links, simulation, resize, show } = createPhysics(graphs[mode], width, height);
+    const elements = new Map([...stage.querySelectorAll<HTMLElement>("[data-node]")].map((el) => [el.dataset.node!, el]));
+
+    /** Shows the nodes of the current mode only. Goes before the physics, which measures their names. */
+    function reveal() {
+      const shown = new Set(graphs[mode].nodes.map((n) => n.id));
+      elements.forEach((el, id) => (el.hidden = !shown.has(id)));
+    }
+    reveal();
+    const labelOf = (id: string) => {
+      const label = elements.get(id)!.querySelector<HTMLElement>(".label")!;
+      return { width: label.offsetWidth, height: label.offsetHeight };
+    };
+    const { bodies, links, simulation, resize, show } = createPhysics(graphs[mode], width, height, labelOf);
     simulation.alphaTarget(IDLE);
 
-    const elements = new Map([...stage.querySelectorAll<HTMLElement>("[data-node]")].map((el) => [el.dataset.node!, el]));
     type Node = { body: Body; el: HTMLElement; fromX: number; fromY: number };
     let nodes: Node[] = [];
     let lines: { el: SVGLineElement; from: Node; to: Node }[] = [];
 
-    /** Pairs the current bodies and links with their elements, and hides the other mode's. */
+    /** Pairs the current bodies and links with their elements. */
     function bind() {
       nodes = bodies.map((body) => ({ body, el: elements.get(body.id)!, fromX: body.x, fromY: body.y }));
       const byBody = new Map(nodes.map((node) => [node.body, node]));
       const group = stage.querySelector(`g[data-mode="${mode}"]`)!;
       lines = [...group.querySelectorAll("line")].map((el, i) => ({ el, from: byBody.get(links[i].source)!, to: byBody.get(links[i].target)! }));
-      const shown = new Set(nodes.map((n) => n.el));
-      elements.forEach((el) => (el.hidden = !shown.has(el)));
       stage.querySelectorAll("g").forEach((g) => g.classList.toggle("off", g !== group));
       section.querySelectorAll<HTMLElement>("[data-by]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.by === mode)));
       setRadii();
@@ -535,7 +582,7 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
       });
       el.addEventListener("click", (e) => {
         if (swallowClick) e.preventDefault();
-        // Touch has no hover: a tap on a theme lights it up.
+        // Touch has no hover: a tap on a hub lights it up.
         else if (find().kind === "hub") light(find());
         swallowClick = false;
       });
@@ -593,6 +640,7 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
         if (next === mode) return;
         light(null);
         mode = next;
+        reveal();
         show(graphs[mode]);
         bind();
         if (reducedMotion()) settle();

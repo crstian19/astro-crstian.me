@@ -83,6 +83,13 @@ Class-based dark mode on `<html>`, three states (light / dark / system) persiste
 
 The stars button in the header (`StarsToggle.astro`) hides the sky's stars on every page: `src/scripts/stars.js`, inlined in the `<head>`, keeps the choice in `localStorage.stars` and sets `<html data-hide-stars>`. Pages that never have stars use `<PageLayout stars={false}>` (`data-stars="off"`) and don't show the button.
 
+### Accessibility
+
+- Small controls take the `.hit` class (`global.css`): it makes the area that takes taps 44px tall without changing the look; `--hit-x` widens it by up to half the gap to the next control.
+- Text over the sky needs 4.5:1 against its brightest or darkest spot, not against the plain background. axe and Lighthouse can't measure it over the gradients.
+- Windows contrast themes drop backgrounds: masked icons and pressed buttons are covered in `global.css`; anything else drawn with a background only needs its own `@media (forced-colors: active)` rule.
+- In the graph the names take up room in the physics (`labelOf` in `src/lib/project-graph.ts`), so they never cover each other. The hubs are buttons, so what they say is also there for the keyboard.
+
 ### External Services
 
 - Blog is external at `https://blog.crstian.me/` (not in this repo)

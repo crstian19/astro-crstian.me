@@ -49,7 +49,7 @@
     --primary: 52% 0.24 285;
     --primary-foreground: 99.3% 0.004 285;
     --muted: 95% 0.015 285;
-    --muted-foreground: 48% 0.04 285;
+    --muted-foreground: 40% 0.04 285;
     --border: 91% 0.02 285;
     --ring: 52% 0.24 285;
     --tag-bg: 96.5% 0.015 285;
@@ -312,11 +312,53 @@
     z-index: 11;
   }
 
-  .header-tip-wrap:hover .header-tip,
-  button:focus-visible + .header-tip,
-  .header-tip[data-hint] {
+  /* Escape closes it until the pointer or the focus comes back (Header.astro). */
+  .header-tip-wrap:not([data-closed]):hover .header-tip,
+  .header-tip-wrap:not([data-closed]) button:focus-visible + .header-tip,
+  .header-tip-wrap:not([data-closed]) .header-tip[data-hint] {
     opacity: 1;
     visibility: visible;
+  }
+  .header-tip-wrap:hover .header-tip {
+    pointer-events: auto; /* stays open while the pointer is on it */
+  }
+
+  /* First stop of the keyboard: jumps over the header. Only seen when focused. */
+  .skip-link {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 60;
+  }
+  .skip-link:not(:focus) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+
+  /* Takes taps from further out than it looks: 44px tall, as wide as the gap allows (--hit-x). */
+  .hit {
+    position: relative;
+  }
+  .hit::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    height: max(100%, 2.75rem);
+    translate: 0 -50%;
+    inset-inline: calc(var(--hit-x, 0px) * -1);
+  }
+
+  /* Windows contrast themes drop backgrounds, and with them the masked icons and the pressed state. */
+  @media (forced-colors: active) {
+    [class*="icon-["] {
+      forced-color-adjust: none;
+      background-color: CanvasText !important;
+    }
+    button[aria-pressed="true"] {
+      forced-color-adjust: none;
+      background: Highlight !important;
+      color: HighlightText !important;
+    }
   }
 }
 
