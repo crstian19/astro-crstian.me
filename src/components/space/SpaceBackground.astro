@@ -21,7 +21,8 @@
   let loading = false;
   const theme = (): Theme => (document.documentElement.classList.contains("dark") ? "dark" : "light");
   // A page can go without stars: <PageLayout stars={false}> sets data-stars="off" on <html>.
-  // The visitor can hide them everywhere with the header's button (src/scripts/stars.js, data-hide-stars).
+  // They are off everywhere by default; the header's button turns them on for every page
+  // (src/scripts/stars.js, data-hide-stars).
   const stars = () => document.documentElement.dataset.stars !== "off" && !document.documentElement.hasAttribute("data-hide-stars");
   // Stars only twinkle where a page asks for it (<PageLayout twinkle>, the home page).
   const twinkle = () => document.documentElement.dataset.twinkle === "on";

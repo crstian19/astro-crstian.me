@@ -61,7 +61,7 @@ The look is shared with the blog (`~/Dev/My-blog`, Astro Litos theme):
 2. **Stars**: about 7k point sprites, denser along the band, with twinkle, mouse parallax and a scroll dolly.
 3. **Shooting stars**: a short streak now and then.
 
-Visitors can hide the stars with the header's button (`StarsToggle.astro`, `src/scripts/stars.js`), next to the one that stops the motion.
+The stars are off by default; visitors turn them on with the header's button (`StarsToggle.astro`, `src/scripts/stars.js`), next to the one that stops the motion. The choice is kept in `localStorage` and applies to every page.
 
 The canvas is opaque and *is* the page background (black or near-white). It pauses on hidden tabs, renders one frame under `prefers-reduced-motion` and caps the pixel ratio at 1.5. The nebula, the expensive part, renders at half resolution every other frame into a texture stretched over the screen; the stars stay at full resolution.
 

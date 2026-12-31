@@ -1,7 +1,7 @@
 ---
 /**
- * Hides and shows the stars of the sky (shooting stars included); the glows
- * stay. The state lives in src/scripts/stars.js. Pages without stars
+ * Turns the stars of the sky on and off (shooting stars included); the glows
+ * stay. They are off by default. The state lives in src/scripts/stars.js. Pages without stars
  * (<PageLayout stars={false}>) don't show the button: it would do nothing.
  */
 ---
@@ -11,7 +11,7 @@
     type="button"
     class="stars-toggle hit relative size-5 flex items-center justify-center cursor-pointer text-foreground/70 hover:text-foreground transition-transform hover:scale-105 active:scale-90"
     aria-pressed="false"
-    aria-label="Hide stars"
+    aria-label="Show stars"
     aria-describedby="stars-tip"
   >
     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -19,14 +19,14 @@
       <path class="slash" d="M4 4l16 16" />
     </svg>
   </button>
-  <span id="stars-tip" role="tooltip" class="stars-tip header-tip">Turn off the stars</span>
+  <span id="stars-tip" role="tooltip" class="stars-tip header-tip">Turn on the stars</span>
 </div>
 
 <style>
   .stars-toggle[aria-pressed="true"] {
     color: oklch(var(--brand));
   }
-  .stars-toggle:not([aria-pressed="true"]) .slash {
+  .stars-toggle[aria-pressed="true"] .slash {
     display: none;
   }
   :global(html[data-stars="off"]) .stars-toggle-wrap {
@@ -39,8 +39,9 @@
   const stars = () => (window as unknown as { __stars?: Stars }).__stars;
 
   function sync() {
-    const hidden = !!stars()?.hidden();
-    document.querySelectorAll(".stars-toggle").forEach((button) => button.setAttribute("aria-pressed", String(hidden)));
+    const hidden = stars()?.hidden() ?? true;
+    // The name stays "Show stars": pressed or not already says whether they are on.
+    document.querySelectorAll(".stars-toggle").forEach((button) => button.setAttribute("aria-pressed", String(!hidden)));
     document.querySelectorAll(".stars-tip").forEach((tip) => (tip.textContent = hidden ? "Turn on the stars" : "Turn off the stars"));
   }
 

@@ -25,17 +25,22 @@ const memory = (initial: Record<string, string> = {}) => {
 	return { map, getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), removeItem: (k: string) => void map.delete(k) };
 };
 
-test("stars show by default", () => {
-	expect(load(memory()).root.hidden()).toBe(false);
+test("stars are hidden by default", () => {
+	expect(load(memory()).root.hidden()).toBe(true);
 });
 
-test("the choice is remembered on the next visit, in both directions", () => {
+test("turning the stars on is remembered on the next visit", () => {
 	const storage = memory();
-	load(storage).window.__stars.set(true);
-	const next = load(storage);
-	expect(next.root.hidden()).toBe(true);
-	next.window.__stars.set(false);
+	load(storage).window.__stars.set(false);
+	expect(storage.map.get("stars")).toBe("on");
 	expect(load(storage).root.hidden()).toBe(false);
+});
+
+test("turning the stars off clears the stored choice", () => {
+	const storage = memory({ stars: "on" });
+	load(storage).window.__stars.set(true);
+	expect(storage.map.has("stars")).toBe(false);
+	expect(load(storage).root.hidden()).toBe(true);
 });
 
 test("the button still works when storage is blocked", () => {
@@ -43,21 +48,32 @@ test("the button still works when storage is blocked", () => {
 		throw new Error("blocked");
 	};
 	const { root, window } = load({ getItem: blocked, setItem: blocked, removeItem: blocked });
+	expect(root.hidden()).toBe(true);
+	window.__stars.set(false);
+	expect(root.hidden()).toBe(false);
 	window.__stars.set(true);
 	expect(root.hidden()).toBe(true);
 });
 
-test("the choice is on the next page before it is swapped in", () => {
-	const { document } = load(memory({ stars: "off" }));
-	const next = element();
-	document.dispatchEvent(Object.assign(new Event("astro:before-swap"), { newDocument: { documentElement: next } }));
-	expect(next.hidden()).toBe(true);
+test("the next page has the choice before it is swapped in", () => {
+	const on = load(memory({ stars: "on" }));
+	const shown = element();
+	on.document.dispatchEvent(Object.assign(new Event("astro:before-swap"), { newDocument: { documentElement: shown } }));
+	expect(shown.hidden()).toBe(false);
+
+	const off = load(memory());
+	const hidden = element();
+	off.document.dispatchEvent(Object.assign(new Event("astro:before-swap"), { newDocument: { documentElement: hidden } }));
+	expect(hidden.hidden()).toBe(true);
 });
 
 test("follows a change made in another tab", () => {
 	const { root, window } = load(memory());
+	window.dispatchEvent(Object.assign(new Event("storage"), { key: "stars", newValue: "on" }));
+	expect(root.hidden()).toBe(false);
 	window.dispatchEvent(Object.assign(new Event("storage"), { key: "stars", newValue: "off" }));
 	expect(root.hidden()).toBe(true);
+	window.dispatchEvent(Object.assign(new Event("storage"), { key: "stars", newValue: "on" }));
 	window.dispatchEvent(Object.assign(new Event("storage"), { key: null, newValue: null }));
-	expect(root.hidden()).toBe(false);
+	expect(root.hidden()).toBe(true);
 });
