@@ -15,9 +15,11 @@ Each project is a folder: `src/content/projects/<slug>/index.md`, plus its `logo
 | Field | Required | Notes |
 |---|---|---|
 | `title` | yes | Card and page title |
-| `summary` | yes | One sentence for the card |
+| `summary` | yes | Full description for cards, project pages, the graph, search and social images |
+| `short` | yes | Project row description. Cut the summary to 60 characters or fewer, keeping the original words in order. |
 | `date` | yes | Release date, e.g. `"Mar 12 2026"`; the "All projects" list sorts by it |
 | `tags` | yes | List of strings, shown as tags |
+| `languages` | yes | What the code is written in, main language first, e.g. `[Go, Svelte]`; connects the project in the graph by language |
 | `draft` | no | `true` hides it everywhere |
 | `featured` | no | Position among the featured projects (`1` first). Featured projects lead `/projects` and fill the home section; leave it out for the rest |
 | `repoUrl` | no | GitHub repo; enables stars and forks and the GitHub link |
@@ -25,6 +27,7 @@ Each project is a folder: `src/content/projects/<slug>/index.md`, plus its `logo
 | `logo` | no | `./logo.webp`, written by the logo script below |
 | `icon` | no | Iconify class used when there is no logo, e.g. `icon-[simple-icons--grafana]` |
 | `stars`, `forks` | no | Fallback counts if the GitHub API can't be reached at build time |
+| `commits`, `releases` | no | Fallback counts if the repo page can't be read at build time; they size the project's ball in the graph on `/projects/graph` |
 | `dockerImage` | no | `ghcr.io/<owner>/<name>`; shows the image's total pulls |
 | `pulls` | no | Fallback pull count for `dockerImage` |
 | `vscodeExtension` | no | `publisher.name`; shows the extension's downloads (Open VSX downloads + VS Code Marketplace installs) |
@@ -35,9 +38,11 @@ The body is the project's page, in Markdown. Its first image is usually the READ
 ```yaml
 ---
 title: "Tesdash"
-summary: "Self-hosted static dashboard for Tesla's in-car browser"
+summary: "Self-hosted static dashboard for Tesla's in-car browser: launch streaming, music, sports and more in fullscreen with a single tap"
+short: "Static dashboard for Tesla's in-car browser"
 date: "Mar 12 2026"
 tags: [Astro, Svelte, Docker]
+languages: [Astro, TypeScript]
 repoUrl: https://github.com/crstian19/tesdash
 demoUrl: https://tesda.sh
 icon: 'icon-[simple-icons--tesla]'
@@ -58,9 +63,14 @@ bun run logo <slug>                 # first image in the project's index.md
 bun run logo <slug> <url|path>      # a specific image
 bun run logo <slug> --disc          # coloured disc on a light background
 bun run logo <slug> --keep-bg       # keep the logo's own background, rounded corners
+bun run logo <slug> --outline       # cut it out and add a dark outline (white drawings on black)
 ```
 
-The script (`scripts/project-logo.ts`) removes the background (flood fill from the corners), trims and centres the logo on a 192 px square, writes `logo.webp` and adds `logo: ./logo.webp` to the frontmatter if it is missing. Use `--keep-bg` when the logo needs its background to stay readable (white lettering on black, like Tesdash). Check the card in both themes before committing.
+The script (`scripts/project-logo.ts`) removes the background (flood fill from the corners), trims and centres the logo on a 192 px square, writes `logo.webp` and adds `logo: ./logo.webp` to the frontmatter if it is missing. Use `--keep-bg` when the logo needs its background to stay readable (white lettering on black). Tesdash uses the astronaut from its app icon (`public/android-chrome-512x512.png` in its repo) with `--outline`. In the graph each logo is scaled and centred by its drawing (`src/lib/logo-fit.ts`), so files don't need the same margins. Check the card in both themes before committing.
+
+### The graph on /projects/graph
+
+The switch at the top connects the projects by topic or by language (`?by=language`). Languages come from `languages` in the frontmatter. Topics are picked by hand, not taken from the tags: `src/lib/project-themes.ts` lists the themes: a name, one sentence with what its projects have in common, and their slugs. Add every new project to the themes it fits; the tests (and so the build) fail while a project has none.
 
 ### Stars, forks, pulls and downloads
 
@@ -81,7 +91,7 @@ The body is a bullet list of what the job involved. The newest role is marked "C
 
 ## Stack and socials
 
-- **Tech & tools** groups and their tools: `rings` in `src/components/TechOrbit.astro`. Names and links come from `STACK` in `src/consts.ts`; logos from `public/stack.svg`. Both follow the blog: when the blog's stack changes, copy its sprite and update `STACK`.
+- **Tech & tools** groups and their tools: `rings` in `src/components/TechOrbit.astro` (the home page section that shows it is hidden for now, commented out in `src/pages/index.astro`). Names and links come from `STACK` in `src/consts.ts`; logos from `public/stack.svg`. Both follow the blog: when the blog's stack changes, copy its sprite and update `STACK`.
 - **Socials**: `SOCIALS` in `src/consts.ts`, with Remix icons (`icon-[ri--…]`), in the blog's order.
 
 ## Legal pages

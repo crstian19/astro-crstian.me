@@ -110,7 +110,7 @@
 	{#if repo || project.demoUrl}
 		<div class="relative mt-4 pt-4 border-t border-foreground/10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 			{#if repo}
-				<div class="flex items-center gap-5">
+				<div class="flex flex-wrap items-center gap-x-4 gap-y-1">
 					{@render count("Stars", project.stars, "stars")}
 					{@render count("Forks", project.forks, "forks")}
 					{#if project.pulls !== undefined}{@render count("Pulls", project.pulls, "pulls")}{/if}
@@ -122,13 +122,13 @@
 			<!-- z-10 lifts the links above the title's stretched link. -->
 			<div class="relative z-10 flex items-center gap-4 text-sm text-muted-foreground">
 				{#if project.demoUrl}
-					<a href={project.demoUrl} target="_blank" rel="noopener" class="flex items-center gap-1 hover:text-primary transition-colors">
+					<a href={project.demoUrl} target="_blank" rel="noopener" class="hit flex items-center gap-1 hover:text-primary transition-colors">
 						<span class="icon-[ph--globe] size-4" aria-hidden="true"></span>
 						Website
 					</a>
 				{/if}
 				{#if project.repoUrl}
-					<a href={project.repoUrl} target="_blank" rel="noopener" class="flex items-center gap-1 hover:text-primary transition-colors">
+					<a href={project.repoUrl} target="_blank" rel="noopener" class="hit flex items-center gap-1 hover:text-primary transition-colors">
 						<span class="icon-[simple-icons--github] size-4" aria-hidden="true"></span>
 						GitHub
 					</a>

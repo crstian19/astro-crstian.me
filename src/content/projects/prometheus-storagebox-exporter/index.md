@@ -1,6 +1,7 @@
 ---
 title: "Prometheus Storage Box Exporter"
 summary: "Prometheus exporter for Hetzner Storage Box with comprehensive storage, access, and snapshot metrics"
+short: "Prometheus exporter for Hetzner Storage Box"
 date: "Dec 07 2025"
 draft: false
 tags:
@@ -11,24 +12,25 @@ tags:
 - Kubernetes
 - Hetzner
 - DevOps
+languages: [Go]
 repoUrl: https://github.com/crstian19/prometheus-storagebox-exporter
 icon: 'icon-[simple-icons--prometheus]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.
 stars: 53
 forks: 2
+commits: 191
+releases: 22
 logo: ./logo.webp
 # Container image; its total downloads are read from the GHCR package page at build time.
 dockerImage: ghcr.io/crstian19/prometheus-storagebox-exporter
 pulls: 27512
 ---
 
-<p align="center">
-  <img src="https://cdn.crstian.me/storage-box-exporter-logo.png" alt="Storage Box Exporter Logo" width="200">
-</p>
+<!-- Source for bun run logo: <img src="https://cdn.crstian.me/storage-box-exporter-logo.png"> -->
 
-A modern Prometheus exporter specifically designed for Hetzner Storage Box that collects comprehensive infrastructure and storage metrics.
+Snapshots and files share a storage quota. The exporter reports their usage separately so you can see which is filling the box. You can cache readings to limit requests, at the cost of showing older values until the cache expires.
 
-## Key Features
+## Features
 
 ### Comprehensive Metrics
 - **15+ metrics** covering disk quota, usage (data vs snapshots), access configuration (SSH, Samba, WebDAV, ZFS), snapshot plans, and delete protection

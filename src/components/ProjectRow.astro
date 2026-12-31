@@ -1,6 +1,6 @@
 ---
 /**
- * One line of the "All projects" list on /projects: logo, name and summary,
+ * One line of the "All projects" list on /projects: logo, name and short description,
  * the first tags, stars and the date. The name is the row's link, stretched
  * over the whole row; the GitHub link sits above it.
  */
@@ -19,7 +19,7 @@ const repo = githubRepo(project.repoUrl);
 const logo = entry.cardLogo;
 ---
 
-<div class="panel panel-hover group flex items-center gap-4 px-4 py-3 sm:px-5">
+<div class="panel panel-hover group grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-3 gap-y-1 sm:flex sm:gap-4 px-4 py-3 sm:px-5">
   {
     project.logo ? (
       <img
@@ -38,14 +38,14 @@ const logo = entry.cardLogo;
     )
   }
 
-  <div class="min-w-0 flex-1">
+  <div class="contents sm:block min-w-0 flex-1">
     <a
       href={`/projects/${entry.id}`}
       class="font-serif font-medium tracking-tight transition-colors group-hover:text-primary after:absolute after:inset-0 after:content-[''] focus-visible:outline-hidden"
     >
       {project.title}
     </a>
-    <p class="text-sm text-muted-foreground truncate">{project.summary}</p>
+    <p class="col-span-3 row-start-2 text-sm text-muted-foreground">{project.short}</p>
   </div>
 
   <ul class="hidden xl:flex shrink-0 gap-1.5">
@@ -72,7 +72,7 @@ const logo = entry.cardLogo;
         target="_blank"
         rel="noopener"
         aria-label={`${project.title} on GitHub`}
-        class="relative z-10 shrink-0 text-muted-foreground hover:text-primary transition-colors"
+        class="hit [--hit-x:6px] relative z-10 shrink-0 text-muted-foreground hover:text-primary transition-colors"
       >
         <span class="icon-[simple-icons--github] block size-4" aria-hidden="true" />
       </a>

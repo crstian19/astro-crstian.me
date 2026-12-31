@@ -5,24 +5,25 @@ export const SITE: Site = {
 	TITLE: "Cristian Gutiérrez",
 	DESCRIPTION: "Cristian Gutiérrez, SRE / AI Platform Engineer. Kubernetes, observability, LLM inference platforms and a homelab with too many clusters.",
 	AUTHOR: "Cristian Gutiérrez",
+	EMAIL: "hello@crstian.me",
 };
 
 // Work Page
 export const WORK: Page = {
 	TITLE: "Work",
-	DESCRIPTION: "Places I have worked.",
+	DESCRIPTION: "My work at Helmcode, Optare Solutions and Bemyvega, from cloud migrations to running language models on Kubernetes.",
 };
 
 // Projects Page
 export const PROJECTS: Page = {
 	TITLE: "Projects",
-	DESCRIPTION: "Recent projects I have worked on.",
+	DESCRIPTION: "Browse my open-source projects by topic, from Prometheus exporters to local language models and home automation.",
 };
 
 // Search Page
 export const SEARCH: Page = {
 	TITLE: "Search",
-	DESCRIPTION: "Search all posts and projects by keyword.",
+	DESCRIPTION: "Search my open-source projects by name, technology or keyword.",
 };
 
 // Links
@@ -38,6 +39,10 @@ export const LINKS: Links = [
 	{
 		TEXT: "Projects",
 		HREF: "/projects",
+		MENU: [
+			{ TEXT: "All projects", HREF: "/projects", ICON: "icon-[ph--list-bullets]" },
+			{ TEXT: "Graph", HREF: "/projects/graph", ICON: "icon-[ph--graph]" },
+		],
 	},
 	// Talks lives at /talks/ (redirected to the talks project, public/_redirects).
 	{
@@ -95,8 +100,8 @@ export const SOCIALS: Socials = [
 	{
 		NAME: "Email",
 		ICON: "icon-[ri--mail-line]",
-		TEXT: "cristian@crstian.me",
-		HREF: "mailto:cristian@crstian.me",
+		TEXT: SITE.EMAIL,
+		HREF: `mailto:${SITE.EMAIL}`,
 	},
 ];
 

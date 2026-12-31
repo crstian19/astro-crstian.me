@@ -1,6 +1,7 @@
 ---
 title: "pi-crstian"
 summary: "Extensions for the pi coding agent: model discovery for OpenAI-compatible providers, model roles, git guards, background jobs, a time and cost budget and model fallback"
+short: "Extensions for the pi coding agent"
 date: "Dec 18 2026"
 draft: false
 tags:
@@ -9,19 +10,20 @@ tags:
 - pi
 - Coding Agents
 - LLM
+languages: [TypeScript]
 repoUrl: https://github.com/crstian19/pi-crstian
 icon: 'icon-[ph--terminal-window-duotone]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.
 stars: 2
 forks: 0
+commits: 16
+releases: 3
 logo: ./logo.webp
 ---
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/crstian19/pi-crstian/main/assets/logo-light.svg" alt="pi-crstian" width="420">
-</p>
+<!-- Source for bun run logo: <img src="https://raw.githubusercontent.com/crstian19/pi-crstian/main/assets/logo-light.svg"> -->
 
-Extensions for [pi](https://pi.dev), the coding agent: model discovery for OpenAI-compatible providers, model roles, git guards, background jobs, a time and cost budget, a todo list, model fallback, web search and schema-checked output. Many of them are ports of [oh-my-pi](https://github.com/can1357/oh-my-pi) features.
+The provider extension caches the list of models so pi can start without waiting for the network. The list comes from each provider's `GET /models` endpoint.
 
 ## Extensions
 

@@ -1,6 +1,7 @@
 ---
 title: "Tesdecrypt"
 summary: "Batch-decrypt Tesla 2026.20+ encrypted dashcam and Sentry Mode clips locally, in parallel. A Go port with a Charm CLI"
+short: "Batch-decrypt Tesla dashcam and Sentry Mode clips locally"
 date: "Jul 30 2026"
 draft: false
 tags:
@@ -10,23 +11,24 @@ tags:
 - Encryption
 - FFmpeg
 - DevOps
+languages: [Go]
 repoUrl: https://github.com/crstian19/tesla-dashcam-decrypt-go
 icon: 'icon-[ph--lock-key-open-duotone]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.
 stars: 2
 forks: 0
+commits: 46
+releases: 6
 logo: ./logo.webp
 ---
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/crstian19/tesla-dashcam-decrypt-go/main/assets/tesdecrypt.png" alt="tesdecrypt Logo" width="200">
-</p>
+<!-- Source for bun run logo: <img src="https://raw.githubusercontent.com/crstian19/tesla-dashcam-decrypt-go/main/assets/tesdecrypt.png"> -->
 
 From firmware 2026.20 Tesla encrypts dashcam and Sentry Mode recordings on the USB drive. The official viewer at `dashcam.tesla.com` decrypts them one at a time in the browser; **Tesdecrypt** decrypts a whole drive in one command.
 
 Your footage never leaves your machine. Only each clip's identifier and the ownership metadata already present in its header are sent to Tesla to retrieve that clip's key; the video is decrypted locally.
 
-## Key Features
+## Features
 
 - **Whole-drive batch decryption**: parallel workers (CPU count by default), batched key requests
 - **Mirrored output layout**: `SentryClips/…` and `SavedClips/…` keep their structure

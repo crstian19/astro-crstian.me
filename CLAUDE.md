@@ -19,7 +19,7 @@ Package manager is **Bun**. Always use `bun` instead of `npm`/`yarn`/`pnpm`.
 
 ## Languages & Testing
 
-TypeScript, Astro, Svelte and Markdown. There is no test runner in this repo — verify changes with `bun run build` (which runs `astro check` first) and by previewing the page you touched with `bun preview`.
+TypeScript, Astro, Svelte and Markdown. Tests for the logic in `src/lib/` live in `tests/` and run with `bun run test` (Bun's own runner). `bun run build` runs `astro check` and the tests first; also preview the page you touched with `bun preview`.
 
 ## CSS & Visual Work
 
@@ -60,7 +60,7 @@ Every project card shows the project's own logo, grayscale at rest and in colour
 
 - `bun run logo <slug>`: takes the first image in `src/content/projects/<slug>/index.md` (the README logo), removes its background, trims it, writes `logo.webp` next to it and adds `logo: ./logo.webp` to the frontmatter.
 - `bun run logo <slug> <url|path>`: same, from a specific image.
-- `--disc` for a coloured disc on a light background (Storage Box exporter), `--keep-bg` for logos that need their own background to be readable (Tesdash: white lettering on black).
+- `--disc` for a coloured disc on a light background (Storage Box exporter), `--keep-bg` for logos that need their own background to be readable, `--outline` to cut out a white drawing on black and give it a dark outline (Tesdash's astronaut).
 
 Check the result on both themes before committing. The script is `scripts/project-logo.ts`.
 
@@ -69,7 +69,7 @@ The `blog` collection is declared but has no `src/content/blog/` directory (the 
 ### Interactive Components
 
 - Svelte: `ArrowCard` (project card), `Search` (Fuse.js fuzzy search), `CKADCard` (certification card with CSS effects, in `src/components/ckad-card/`)
-- Plain Astro + client scripts: `MatrixPortrait` (matrix-rain ASCII portrait with a Glyph Matrix halo), `TechCloud` (icon cloud) and `TechOrbit` (3D orbit + legend), `GithubCounts`, `ScrollProgress`, the `/projects` sort
+- Plain Astro + client scripts: `MatrixPortrait` (matrix-rain ASCII portrait with a Glyph Matrix halo), `TechCloud` (icon cloud) and `TechOrbit` (3D orbit + legend), `GithubCounts`, `ScrollProgress`, the `/projects` sort, `ProjectGraph` (the projects as a d3-force graph on `/projects/graph`; the logic is in `src/lib/project-graph.ts`)
 
 ### Theme System
 
@@ -78,6 +78,17 @@ Class-based dark mode on `<html>`, three states (light / dark / system) persiste
 ### Reduced Motion
 
 `<html data-motion="reduce|full">` is set before the first paint by `src/scripts/motion.js` (inlined in the `<head>`): the OS `prefers-reduced-motion` setting, unless the visitor overrides it with the motion button in the header (`MotionToggle.astro`, stored in `localStorage.motion`). Styles use `html[data-motion="reduce"]` or Tailwind's `motion-safe:` / `motion-reduce:` (redefined on that attribute in `global.css`); scripts use `reducedMotion()` and `onMotionChange()` from `src/lib/motion.ts`, and stop or restart their loops live. `bun run build` fails if anything else reads `prefers-reduced-motion` (`scripts/check-motion.ts`).
+
+### Stars
+
+The sky's stars are off by default on every page: `<PageLayout>` renders `<html data-hide-stars>`, so they stay off without JavaScript. The stars button in the header (`StarsToggle.astro`) turns them on and off on every page: `src/scripts/stars.js`, inlined in the `<head>`, keeps the choice in `localStorage.stars` (`'on'` when shown, key removed when hidden, so a missing key means hidden) and sets `<html data-hide-stars>`. When storage throws the stars stay hidden and the button only works for the current page view. The home page's twinkle (`data-twinkle="on"`) only applies when the stars are on. Pages that never have stars use `<PageLayout stars={false}>` (`data-stars="off"`) and don't show the button.
+
+### Accessibility
+
+- Small controls take the `.hit` class (`global.css`): it makes the area that takes taps 44px tall without changing the look; `--hit-x` widens it by up to half the gap to the next control.
+- Text over the sky needs 4.5:1 against its brightest or darkest spot, not against the plain background. axe and Lighthouse can't measure it over the gradients.
+- Windows contrast themes drop backgrounds: masked icons and pressed buttons are covered in `global.css`; anything else drawn with a background only needs its own `@media (forced-colors: active)` rule.
+- In the graph the names take up room in the physics (`labelOf` in `src/lib/project-graph.ts`), so they never cover each other. The hubs are buttons, so what they say is also there for the keyboard.
 
 ### External Services
 

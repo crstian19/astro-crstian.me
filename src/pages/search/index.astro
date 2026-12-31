@@ -11,7 +11,7 @@ const data = await withCardLogos((await getCollection("projects")).filter((proje
 ---
 
 <PageLayout title={SEARCH.TITLE} description={SEARCH.DESCRIPTION}>
-  <PageTitle eyebrow="Scanner" title={SEARCH.TITLE} introduce="Search every project by keyword." />
+  <PageTitle title="Search projects" />
   <BottomLayout>
     <div class="animate">
       <Search client:load data={data}/>

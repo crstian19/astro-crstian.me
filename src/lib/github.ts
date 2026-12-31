@@ -120,3 +120,34 @@ export async function withGithubStats(projects: CollectionEntry<"projects">[]) {
 		}),
 	);
 }
+
+export type Activity = { commits: number; releases: number };
+
+/** Commit and release counts from the HTML of a GitHub repo page; undefined if its layout changed. */
+export function parseActivity(html: string): Activity | undefined {
+	const commits = html.match(/"commitCount":"([\d,]+)"/)?.[1];
+	const releases = html.match(/"releaseCount":(\d+)/)?.[1];
+	if (!commits || !releases) return undefined;
+	return { commits: Number(commits.replaceAll(",", "")), releases: Number(releases) };
+}
+
+/**
+ * Projects with their live commit and release counts, falling back to the ones
+ * in their frontmatter. Read from the repo page: the API needs two more
+ * requests per repo, and without a token it allows 60 an hour.
+ */
+export async function withActivity<T extends CollectionEntry<"projects">>(projects: T[]): Promise<T[]> {
+	return Promise.all(
+		projects.map(async (project) => {
+			const repo = githubRepo(project.data.repoUrl);
+			if (!repo) return project;
+			const activity = await fetch(`https://github.com/${repo}`, {
+				headers: { "User-Agent": "crstian.me" },
+				signal: AbortSignal.timeout(8000),
+			})
+				.then(async (res) => (res.ok ? parseActivity(await res.text()) : undefined))
+				.catch(() => undefined);
+			return { ...project, data: { ...project.data, ...activity } };
+		}),
+	);
+}
