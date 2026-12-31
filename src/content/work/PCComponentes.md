@@ -5,4 +5,10 @@ dateStart: "07/01/2019"
 dateEnd: "04/01/2021"
 ---
 
-I worked in **after-sales support**, helping customers resolve problems with their purchases. I handled incidents and warranty claims and managed stock.
+After-sales technician:
+
+- Incident management.
+- Warranty management.
+- Customer service.
+- Provide comprehensive support and problem resolution for customers.
+- Stock management.

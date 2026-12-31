@@ -6,8 +6,16 @@ dateEnd: "04/01/2026"
 skills: ["k8s", "aws", "azure", "digitalocean", "terraform", "gitlab-ci", "github-actions", "vault", "argo"]
 ---
 
-I moved **production workloads from EC2 to Kubernetes** and wrote Helm charts for each project.
-
-- I built clusters and delivery pipelines for clients with Terraform and Scalr. I also ran internal and client clusters on AWS, Azure and DigitalOcean.
-- I standardized pipelines across GitLab CI, GitHub Actions and Bitbucket Pipelines and used Argo CD for deployments.
-- I connected Kubernetes to Vault through the Vault Secrets Operator.
+- Manage Kubernetes clusters across AWS, Azure and DigitalOcean for
+client and internal environments, ensuring high availability and
+operational reliability.
+- Deploy Kubernetes clusters and CI/CD pipelines from scratch for
+clients, with Terraform and Scalr as the main IaC tooling.
+- Migrate production workloads from EC2 instances to Kubernetes,
+designing custom Helm charts tailored to each project.
+- Standardize CI/CD pipelines on GitLab CI, GitHub Actions and
+Bitbucket Pipelines.
+- Implement secret management with HashiCorp Vault integrated with
+Kubernetes through the Vault Secrets Operator.
+- Deploy and maintain applications with Helm and ArgoCD following
+GitOps principles.
