@@ -15,6 +15,8 @@ icon: 'icon-[simple-icons--grafana]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.
 stars: 17
 forks: 2
+commits: 9
+releases: 1
 logo: ./logo.webp
 ---
 

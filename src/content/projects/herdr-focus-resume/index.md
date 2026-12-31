@@ -14,6 +14,8 @@ icon: 'icon-[simple-icons--go]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.
 stars: 0
 forks: 0
+commits: 9
+releases: 2
 logo: ./logo.webp
 ---
 

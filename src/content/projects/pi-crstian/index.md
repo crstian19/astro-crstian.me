@@ -14,6 +14,8 @@ icon: 'icon-[ph--terminal-window-duotone]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.
 stars: 2
 forks: 0
+commits: 16
+releases: 3
 logo: ./logo.webp
 ---
 

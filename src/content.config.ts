@@ -36,6 +36,9 @@ const projects = defineCollection({
 			// Fallback GitHub counts (src/lib/github.ts fetches the real ones).
 			stars: z.number().default(0),
 			forks: z.number().default(0),
+			// Fallback commit and release counts: they size the project in the graph on /projects.
+			commits: z.number().default(0),
+			releases: z.number().default(0),
 			// Container image (ghcr.io/owner/name) and its fallback download count.
 			dockerImage: z.string().optional(),
 			pulls: z.number().optional(),

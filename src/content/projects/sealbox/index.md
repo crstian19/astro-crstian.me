@@ -17,6 +17,8 @@ icon: 'icon-[ph--lock-key-duotone]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.
 stars: 0
 forks: 0
+commits: 865
+releases: 9
 dockerImage: ghcr.io/crstian19/sealbox
 pulls: 331
 logo: ./logo.webp

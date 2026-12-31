@@ -19,7 +19,7 @@ Package manager is **Bun**. Always use `bun` instead of `npm`/`yarn`/`pnpm`.
 
 ## Languages & Testing
 
-TypeScript, Astro, Svelte and Markdown. There is no test runner in this repo — verify changes with `bun run build` (which runs `astro check` first) and by previewing the page you touched with `bun preview`.
+TypeScript, Astro, Svelte and Markdown. Tests for the logic in `src/lib/` live in `tests/` and run with `bun run test` (Bun's own runner). `bun run build` runs `astro check` and the tests first; also preview the page you touched with `bun preview`.
 
 ## CSS & Visual Work
 
@@ -69,7 +69,7 @@ The `blog` collection is declared but has no `src/content/blog/` directory (the 
 ### Interactive Components
 
 - Svelte: `ArrowCard` (project card), `Search` (Fuse.js fuzzy search), `CKADCard` (certification card with CSS effects, in `src/components/ckad-card/`)
-- Plain Astro + client scripts: `MatrixPortrait` (matrix-rain ASCII portrait with a Glyph Matrix halo), `TechCloud` (icon cloud) and `TechOrbit` (3D orbit + legend), `GithubCounts`, `ScrollProgress`, the `/projects` sort
+- Plain Astro + client scripts: `MatrixPortrait` (matrix-rain ASCII portrait with a Glyph Matrix halo), `TechCloud` (icon cloud) and `TechOrbit` (3D orbit + legend), `GithubCounts`, `ScrollProgress`, the `/projects` sort, `ProjectGraph` (the projects as a d3-force graph on `/projects`; the logic is in `src/lib/project-graph.ts`)
 
 ### Theme System
 

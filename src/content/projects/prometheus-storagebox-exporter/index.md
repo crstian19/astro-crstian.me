@@ -16,6 +16,8 @@ icon: 'icon-[simple-icons--prometheus]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.
 stars: 53
 forks: 2
+commits: 191
+releases: 22
 logo: ./logo.webp
 # Container image; its total downloads are read from the GHCR package page at build time.
 dockerImage: ghcr.io/crstian19/prometheus-storagebox-exporter

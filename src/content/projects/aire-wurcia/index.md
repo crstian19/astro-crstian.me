@@ -15,6 +15,8 @@ icon: 'icon-[ph--wind-duotone]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.
 stars: 0
 forks: 1
+commits: 26
+releases: 0
 logo: ./logo.webp
 ---
 

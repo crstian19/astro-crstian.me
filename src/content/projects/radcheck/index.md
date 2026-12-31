@@ -18,6 +18,8 @@ icon: 'icon-[simple-icons--huggingface]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.
 stars: 0
 forks: 0
+commits: 17
+releases: 0
 logo: ./logo.webp
 ---
 

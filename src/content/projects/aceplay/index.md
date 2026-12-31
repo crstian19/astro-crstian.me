@@ -14,6 +14,8 @@ icon: 'icon-[ph--play-circle-duotone]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.
 stars: 7
 forks: 0
+commits: 132
+releases: 30
 logo: ./logo.webp
 ---
 

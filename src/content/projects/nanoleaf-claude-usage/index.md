@@ -16,6 +16,8 @@ icon: 'icon-[ph--lightbulb-filament-duotone]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.
 stars: 0
 forks: 0
+commits: 75
+releases: 6
 logo: ./logo.webp
 ---
 

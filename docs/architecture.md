@@ -35,7 +35,7 @@ flowchart LR
 |---|---|---|
 | `/` | `src/pages/index.astro` | Hero, projects bento, blog posts, tech stack, contact |
 | `/work` | `src/pages/work/index.astro` | One section per role, sticky dates, skills per role |
-| `/projects` | `src/pages/projects/index.astro` | Static grid; Newest / Most stars sort (`?sort=stars`) |
+| `/projects` | `src/pages/projects/index.astro` | Graph, featured cards and full list; Newest / Most stars sort (`?sort=stars`) |
 | `/projects/<slug>` | `src/pages/projects/[...slug].astro` | Logo, metadata and the project's markdown |
 | `/search` | `src/pages/search/index.astro` | Fuse.js search over the projects (Svelte island) |
 | `/legal/<slug>` | `src/pages/legal/[...slug].astro` | Terms and privacy |
@@ -86,8 +86,18 @@ The canvas is opaque and *is* the page background (black or near-white). It paus
 |---|---|---|---|
 | Stars, forks | `api.github.com/repos/<owner>/<repo>` | `stars` / `forks` in the frontmatter | Counted up by `GithubCounts.astro`; re-asked to GitHub only when the build is over 12 h old (1 h `localStorage` cache) |
 | Container pulls | "Total downloads" on the GHCR package page | `pulls` in the frontmatter | Build time only: the page can't be fetched cross-origin |
+| Commits, releases | The repo page on github.com (one request, outside the API's 60 an hour) | `commits` / `releases` in the frontmatter | Build time only |
 
 Card logos are files next to each project (`logo.webp`), built by `scripts/project-logo.ts`. See [Content](./content.md).
+
+## Project graph
+
+`ProjectGraph.astro` shows the projects on `/projects` like Obsidian's graph view. `src/lib/project-graph.ts` holds the logic, tested in `tests/project-graph.test.ts`:
+
+- **Build time** (`buildGraph`): one ball per project, its area following commits + 5 × releases, and one small node per tag shared by two or more projects. Joining projects directly would link every Go project with all the others.
+- **Browser** (`createPhysics`): a d3-force simulation (springs, repulsion, collisions, edges that bounce) stepped at 60 Hz on any screen. Balls can be dragged and thrown, and keep the speed of the drag.
+- The balls are plain links placed over an SVG with the lines, so keyboard and screen readers work; tags and lines are `aria-hidden`.
+- The physics loads when the graph comes on screen and only runs while it is visible. Under reduced motion it draws the settled layout and doesn't drag. Without JavaScript the section is hidden: the list has the same projects.
 
 ## Key decisions
 

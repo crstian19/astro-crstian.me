@@ -25,6 +25,7 @@ Each project is a folder: `src/content/projects/<slug>/index.md`, plus its `logo
 | `logo` | no | `./logo.webp`, written by the logo script below |
 | `icon` | no | Iconify class used when there is no logo, e.g. `icon-[simple-icons--grafana]` |
 | `stars`, `forks` | no | Fallback counts if the GitHub API can't be reached at build time |
+| `commits`, `releases` | no | Fallback counts if the repo page can't be read at build time; they size the project's ball in the graph on `/projects` |
 | `dockerImage` | no | `ghcr.io/<owner>/<name>`; shows the image's total pulls |
 | `pulls` | no | Fallback pull count for `dockerImage` |
 | `vscodeExtension` | no | `publisher.name`; shows the extension's downloads (Open VSX downloads + VS Code Marketplace installs) |
@@ -61,6 +62,10 @@ bun run logo <slug> --keep-bg       # keep the logo's own background, rounded co
 ```
 
 The script (`scripts/project-logo.ts`) removes the background (flood fill from the corners), trims and centres the logo on a 192 px square, writes `logo.webp` and adds `logo: ./logo.webp` to the frontmatter if it is missing. Use `--keep-bg` when the logo needs its background to stay readable (white lettering on black, like Tesdash). Check the card in both themes before committing.
+
+### The graph on /projects
+
+`tags` also decide how a project is connected: every tag used by two or more projects becomes a small node that ties them together, so spell tags the same way in all of them. A project whose tags nobody else uses floats on its own.
 
 ### Stars, forks, pulls and downloads
 
