@@ -3,8 +3,9 @@
 // two of them belong together. `why` has to be true of every project listed.
 
 export type Theme = {
+	/** A plain noun, like a tag ("Tesla", "Privacy"): no slogans. */
 	name: string;
-	/** One sentence, shown when the theme is hovered or tapped. */
+	/** One dry, factual sentence, shown when the theme is hovered or tapped. */
 	why: string;
 	/** Slugs in src/content/projects. */
 	projects: string[];
@@ -12,63 +13,63 @@ export type Theme = {
 
 export const THEMES: Theme[] = [
 	{
-		name: "Coding with AI",
-		why: "Everyday tools for coding with AI: writing the commits, taming the agents, watching the usage, handing over secrets.",
+		name: "AI coding",
+		why: "Tools for programming with AI.",
 		projects: ["llamit", "pi-crstian", "herdr-focus-resume", "nanoleaf-claude-usage", "sealbox"],
 	},
 	{
-		name: "Local models",
-		why: "The model runs on your own machine, because the data can't go to someone else's API.",
+		name: "Local LLMs",
+		why: "They run a language model on your own machine.",
 		projects: ["llamit", "radcheck"],
 	},
 	{
-		name: "Private by design",
-		why: "Your data stays yours: processed locally, encrypted end to end or never stored.",
+		name: "Privacy",
+		why: "Your data stays on your machine, or is encrypted before it leaves it.",
 		projects: ["llamit", "radcheck", "sealbox", "tesla-dashcam-decrypt-go", "herakleo", "aire-wurcia"],
 	},
 	{
-		name: "Applied cryptography",
-		why: "One locks secrets so they open only once, the other unlocks the clips Tesla encrypts.",
+		name: "Encryption",
+		why: "sealbox encrypts secrets, Tesdecrypt decrypts Tesla dashcam clips.",
 		projects: ["sealbox", "tesla-dashcam-decrypt-go"],
 	},
 	{
-		name: "Life with a Tesla",
-		why: "Things the car should have come with: a launcher, a clip decrypter and achievements.",
+		name: "Tesla",
+		why: "Made for Tesla owners.",
 		projects: ["tesdash", "tesla-dashcam-decrypt-go", "teslamate-achievements"],
 	},
 	{
-		name: "Something to watch",
-		why: "The shortest way from a link or a list to a video playing.",
+		name: "Streaming",
+		why: "They open streams: Ace Stream links, IPTV channels, or streaming apps in the car.",
 		projects: ["aceplay", "herakleo", "tesdash"],
 	},
 	{
-		name: "Grafana dashboards",
-		why: "Install it and the Grafana dashboard is already made.",
+		name: "Grafana",
+		why: "They include a Grafana dashboard.",
 		projects: ["prometheus-storagebox-exporter", "gluetun-exporter", "teslamate-achievements"],
 	},
 	{
-		name: "Homelab",
-		why: "A container image to run on your own server.",
+		name: "Self-hosted",
+		why: "They run on your own server from a container image.",
 		projects: ["prometheus-storagebox-exporter", "gluetun-exporter", "sealbox", "tesdash"],
 	},
 	{
 		name: "Smart home",
-		why: "Home Assistant and Nanoleaf: the house shows what is going on.",
+		why: "They work with Home Assistant and Nanoleaf panels.",
 		projects: ["ha-living-cards", "nanoleaf-claude-usage"],
 	},
 	{
-		name: "Data at a glance",
-		why: "Numbers turned into something you understand by looking: dots, panels, trophies, a drum filling up.",
+		name: "Data visualization",
+		why: "They show data as something visual: dots, panels, trophies or animated cards.",
 		projects: ["aire-wurcia", "ha-living-cards", "nanoleaf-claude-usage", "teslamate-achievements"],
 	},
 	{
-		name: "Pretty terminals",
-		why: "Command line tools with a proper interface, made with Charm.",
+		name: "Terminal UI",
+		why: "Command line tools with an interface made with Charm.",
 		projects: ["aceplay", "tesla-dashcam-decrypt-go", "nanoleaf-claude-usage"],
 	},
 	{
-		name: "Rebuilt my way",
-		why: "Someone else's good idea, ported or written again.",
+		name: "Ports",
+		why: "Ports or rewrites of existing tools.",
 		projects: ["aceplay", "tesla-dashcam-decrypt-go", "pi-crstian"],
 	},
 ];
