@@ -5,6 +5,7 @@ export const SITE: Site = {
 	TITLE: "Cristian Gutiérrez",
 	DESCRIPTION: "Cristian Gutiérrez, SRE / AI Platform Engineer. Kubernetes, observability, LLM inference platforms and a homelab with too many clusters.",
 	AUTHOR: "Cristian Gutiérrez",
+	EMAIL: "hello@crstian.me",
 };
 
 // Work Page
@@ -95,8 +96,8 @@ export const SOCIALS: Socials = [
 	{
 		NAME: "Email",
 		ICON: "icon-[ri--mail-line]",
-		TEXT: "cristian@crstian.me",
-		HREF: "mailto:cristian@crstian.me",
+		TEXT: SITE.EMAIL,
+		HREF: `mailto:${SITE.EMAIL}`,
 	},
 ];
 

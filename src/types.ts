@@ -5,6 +5,7 @@ export type Page = {
 
 export interface Site extends Page {
 	AUTHOR: string;
+	EMAIL: string;
 }
 
 export type Links = {

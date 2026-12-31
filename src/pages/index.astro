@@ -158,8 +158,8 @@ const posts = await getLatestPosts(3);
     <p class="eyebrow">04 / Open channel</p>
     <h2 class="mt-4 display text-5xl sm:text-7xl text-balance">Let's <span class="gradient-text">connect</span></h2>
     <p class="mt-4 text-muted-foreground max-w-md text-pretty">Reach out by email or on social media. I usually answer faster than my alerts fire.</p>
-    <a href="mailto:cristian@crstian.me" class="mt-8 display text-2xl sm:text-4xl hover:text-primary transition-colors underline decoration-primary/40 underline-offset-8 hover:decoration-primary">
-      cristian@crstian.me
+    <a href={`mailto:${SITE.EMAIL}`} class="mt-8 display text-2xl sm:text-4xl hover:text-primary transition-colors underline decoration-primary/40 underline-offset-8 hover:decoration-primary">
+      {SITE.EMAIL}
     </a>
     <div class="animate mt-6 w-full max-w-[580px]">
       <MatrixPortrait source="src/assets/connect/charmander.webp" photo={charmander.src} shape="rounded" cols={56} contrast alt="Cristian laughing next to Charmander, anime style" />
