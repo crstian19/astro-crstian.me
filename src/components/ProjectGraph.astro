@@ -29,56 +29,71 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
     <h2 id="graph-heading" class="display text-2xl sm:text-3xl">How they connect</h2>
     <p class="text-sm text-muted-foreground">More commits and releases, bigger ball.<span class="motion-reduce:hidden"> Drag one and throw it.</span></p>
   </div>
-  <div class="stage" data-stage>
-    <svg aria-hidden="true">
-      {graph.links.map((link) => <line data-from={link.source} data-to={link.target} />)}
-    </svg>
-    {
-      graph.nodes.map((node) => {
-        const project = byId.get(node.id);
-        if (!project) {
+  <div class="board">
+    <div class="stage" data-stage>
+      <svg aria-hidden="true">
+        {graph.links.map((link) => <line data-from={link.source} data-to={link.target} />)}
+      </svg>
+      {
+        graph.nodes.map((node) => {
+          const project = byId.get(node.id);
+          if (!project) {
+            return (
+              <span class="node tag-node" data-node={node.id} aria-hidden="true">
+                <span class="ball" />
+                <span class="label">{node.id.slice("tag:".length)}</span>
+              </span>
+            );
+          }
+          const { data, cardLogo } = project;
+          const stats = activity(data);
           return (
-            <span class="node tag-node" data-node={node.id} aria-hidden="true">
-              <span class="ball" />
-              <span class="label">{node.id.slice("tag:".length)}</span>
-            </span>
+            <a class="node project-node group" href={`/projects/${project.id}`} data-node={node.id} draggable="false" aria-label={stats ? `${data.title}: ${stats}` : data.title}>
+              <span class="ball">
+                {data.logo ? (
+                  <img
+                    src={cardLogo?.src ?? data.logo.src}
+                    srcset={cardLogo?.srcset}
+                    sizes={`${Math.round(node.radius * 1.25)}px`}
+                    width={cardLogo?.width ?? data.logo.width}
+                    height={cardLogo?.height ?? data.logo.height}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                    class="project-logo"
+                  />
+                ) : (
+                  <span class:list={[data.icon, "project-icon"]} />
+                )}
+              </span>
+              <span class="label">
+                {data.title}
+                {stats && <span class="stats">{stats}</span>}
+              </span>
+            </a>
           );
-        }
-        const { data, cardLogo } = project;
-        const stats = activity(data);
-        return (
-          <a class="node project-node group" href={`/projects/${project.id}`} data-node={node.id} draggable="false" aria-label={stats ? `${data.title}: ${stats}` : data.title}>
-            <span class="ball">
-              {data.logo ? (
-                <img
-                  src={cardLogo?.src ?? data.logo.src}
-                  srcset={cardLogo?.srcset}
-                  sizes={`${Math.round(node.radius * 1.25)}px`}
-                  width={cardLogo?.width ?? data.logo.width}
-                  height={cardLogo?.height ?? data.logo.height}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  draggable="false"
-                  class="project-logo"
-                />
-              ) : (
-                <span class:list={[data.icon, "project-icon"]} />
-              )}
-            </span>
-            <span class="label">
-              {data.title}
-              {stats && <span class="stats">{stats}</span>}
-            </span>
-          </a>
-        );
-      })
-    }
+        })
+      }
+    </div>
   </div>
   <noscript><style is:inline>[data-project-graph] { display: none; }</style></noscript>
 </section>
 
 <style>
+  /* Nearly opaque, so the sky doesn't compete with the lines and labels. */
+  .board {
+    padding: 1rem;
+    border: 1px solid oklch(var(--foreground) / 0.12);
+    border-radius: 1rem;
+    background: oklch(var(--background) / 0.92);
+  }
+  @media (max-width: 640px) {
+    .board {
+      padding: 0.75rem 0.25rem;
+      margin-inline: -0.75rem;
+    }
+  }
   .stage {
     position: relative;
     height: clamp(560px, 72svh, 680px);
@@ -99,7 +114,7 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
     pointer-events: none;
   }
   line {
-    stroke: oklch(var(--foreground) / 0.16);
+    stroke: oklch(var(--foreground) / 0.3);
     stroke-width: 1;
     transition:
       stroke 0.25s,
@@ -141,9 +156,9 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
     cursor: grabbing;
   }
   .project-node .ball {
-    border: 1px solid oklch(var(--foreground) / 0.14);
+    border: 1px solid oklch(var(--foreground) / 0.28);
     background: oklch(var(--background));
-    background-image: radial-gradient(circle at 32% 26%, oklch(var(--brand) / 0.2), oklch(var(--brand) / 0.05) 65%);
+    background-image: radial-gradient(circle at 32% 26%, oklch(var(--brand) / 0.32), oklch(var(--brand) / 0.12) 65%);
   }
   .project-node.lit .ball {
     border-color: oklch(var(--primary) / 0.6);
@@ -204,7 +219,7 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
     pointer-events: none;
     font-size: 0.75rem;
     line-height: 1rem;
-    color: oklch(var(--foreground) / 0.85);
+    color: oklch(var(--foreground));
     transition: color 0.25s;
   }
   .tag-node .label {
