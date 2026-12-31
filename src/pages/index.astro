@@ -1,7 +1,9 @@
 ---
 import PageLayout from "@layouts/PageLayout.astro";
 import SectionHeading from "@components/base/SectionHeading.astro";
-import TechOrbit from "@components/TechOrbit.astro";
+// The Tech & tools section of the home page is hidden for now; keep the
+// import commented until the section comes back.
+// import TechOrbit from "@components/TechOrbit.astro";
 import ArrowCard from "@components/ArrowCard.svelte";
 import ProjectRow from "@components/ProjectRow.astro";
 import MatrixPortrait from "@components/MatrixPortrait.astro";
@@ -147,15 +149,19 @@ const posts = await getLatestPosts(3);
     )
   }
 
+  {/* The Tech & tools section is hidden for now. To bring it back, uncomment
+      this block and the TechOrbit import in the frontmatter. */}
+  {/*
   <!-- Stack -->
   <section class="frame py-20 sm:py-28">
     <SectionHeading index="03" label="Toolbox" title="Tech & tools" sub="What I work with, day to day and at home." />
     <TechOrbit />
   </section>
+  */}
 
   <!-- Contact -->
   <section class="frame py-24 sm:py-32 flex flex-col items-center text-center">
-    <p class="eyebrow">04 / Open channel</p>
+    <p class="eyebrow">03 / Open channel</p>
     <h2 class="mt-4 display text-5xl sm:text-7xl text-balance">Let's <span class="gradient-text">connect</span></h2>
     <p class="mt-4 text-muted-foreground max-w-md text-pretty">Reach out by email or on social media. I usually answer faster than my alerts fire.</p>
     <a href={`mailto:${SITE.EMAIL}`} class="mt-8 display text-2xl sm:text-4xl hover:text-primary transition-colors underline decoration-primary/40 underline-offset-8 hover:decoration-primary">
