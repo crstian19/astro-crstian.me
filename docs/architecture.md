@@ -95,9 +95,9 @@ Card logos are files next to each project (`logo.webp`), built by `scripts/proje
 
 `ProjectGraph.astro` shows the projects on `/projects/graph` like Obsidian's graph view. `src/lib/project-graph.ts` holds the logic, tested in `tests/project-graph.test.ts`:
 
-- **Build time** (`buildGraph`): one ball per project, its area following commits + 5 × releases, and one small node per theme. Themes are written by hand in `src/lib/project-themes.ts`, each with the reason its projects belong together; tags only say what they are built with.
-- **Browser** (`createPhysics`): a d3-force simulation (springs, repulsion, collisions, edges that bounce) stepped at 60 Hz on any screen. Balls can be dragged and thrown, and keep the speed of the drag.
-- The balls are plain links placed over an SVG with the lines, so keyboard and screen readers work; themes and lines are `aria-hidden`, and each link names its themes.
+- **Build time** (`buildGraph`): one ball per project, its area following commits + 5 × releases, and one small node (hub) per topic or per language. Topics are written by hand in `src/lib/project-themes.ts`, each with the reason its projects belong together; tags only say what they are built with.
+- **Browser** (`createPhysics`): a d3-force simulation (springs, repulsion, collisions, edges that bounce); changing between topic and language swaps the hubs and links and keeps the balls, so they move to their new places. It is stepped at 60 Hz on any screen. Balls can be dragged and thrown, and keep the speed of the drag.
+- The balls are plain links placed over an SVG with the lines, so keyboard and screen readers work; hubs and lines are `aria-hidden`, and each link names its topics and languages.
 - The physics loads when the graph comes on screen and only runs while it is visible. Under reduced motion it draws the settled layout and doesn't drag. Without JavaScript, or if the physics can't load, a line points to the list instead.
 
 ## Key decisions

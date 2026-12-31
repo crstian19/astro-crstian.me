@@ -11,6 +11,7 @@ tags:
 - Ollama
 - Git
 - DevOps
+languages: [TypeScript, Go]
 repoUrl: https://github.com/crstian19/llamit
 icon: 'icon-[simple-icons--ollama]'
 demoUrl: https://llamit.crstian.me

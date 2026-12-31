@@ -9,6 +9,7 @@ tags:
 - Three.js
 - Open Data
 - Air Quality
+languages: [TypeScript, Astro]
 repoUrl: https://github.com/crstian19/aire-wurcia
 demoUrl: https://aire.wurcia.com
 icon: 'icon-[ph--wind-duotone]'

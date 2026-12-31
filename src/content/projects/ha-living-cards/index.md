@@ -9,6 +9,7 @@ tags:
 - Lovelace
 - Dashboard
 - Smart Home
+languages: [JavaScript]
 repoUrl: https://github.com/crstian19/ha-living-cards
 icon: 'icon-[simple-icons--homeassistant]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.

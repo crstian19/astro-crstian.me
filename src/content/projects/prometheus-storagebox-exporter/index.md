@@ -11,6 +11,7 @@ tags:
 - Kubernetes
 - Hetzner
 - DevOps
+languages: [Go]
 repoUrl: https://github.com/crstian19/prometheus-storagebox-exporter
 icon: 'icon-[simple-icons--prometheus]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.

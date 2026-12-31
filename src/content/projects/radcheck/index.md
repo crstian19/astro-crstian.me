@@ -13,6 +13,7 @@ tags:
 - Hugging Face
 - llama.cpp
 - AI
+languages: [Python]
 repoUrl: https://github.com/crstian19/radcheck
 icon: 'icon-[simple-icons--huggingface]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.

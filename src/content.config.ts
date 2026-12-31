@@ -24,6 +24,8 @@ const projects = defineCollection({
 			summary: z.string(),
 			date: z.coerce.date(),
 			tags: z.array(z.string()),
+			// What the code is written in, main language first; connects the projects in the graph.
+			languages: z.array(z.string()).min(1),
 			draft: z.boolean().optional(),
 			// Position in the featured projects (1 first); unset means not featured.
 			featured: z.number().int().positive().optional(),

@@ -10,6 +10,7 @@ tags:
 - Monitoring
 - Dashboard
 - SQL
+languages: [SQL]
 repoUrl: https://github.com/crstian19/teslamate-achievements
 icon: 'icon-[simple-icons--grafana]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.

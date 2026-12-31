@@ -12,6 +12,7 @@ tags:
 - Docker
 - Tailwind
 - Dashboard
+languages: [Astro, TypeScript]
 repoUrl: https://github.com/crstian19/tesdash
 icon: 'icon-[simple-icons--tesla]'
 demoUrl: https://tesda.sh

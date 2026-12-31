@@ -11,6 +11,7 @@ tags:
 - Gluetun
 - VPN
 - DevOps
+languages: [Go]
 repoUrl: https://github.com/crstian19/gluetun-exporter
 icon: 'icon-[simple-icons--wireguard]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.

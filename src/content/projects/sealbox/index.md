@@ -11,6 +11,7 @@ tags:
 - Valkey
 - Helm
 - Self-hosted
+languages: [Go, TypeScript, Svelte]
 repoUrl: https://github.com/crstian19/sealbox
 demoUrl: https://sealbox.fyi
 icon: 'icon-[ph--lock-key-duotone]'

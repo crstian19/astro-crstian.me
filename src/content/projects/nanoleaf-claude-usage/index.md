@@ -11,6 +11,7 @@ tags:
 - Claude Code
 - Home Assistant
 - IoT
+languages: [Go]
 repoUrl: https://github.com/crstian19/nanoleaf-claude-usage
 icon: 'icon-[ph--lightbulb-filament-duotone]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.

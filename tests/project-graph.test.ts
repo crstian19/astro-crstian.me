@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { parseActivity } from "../src/lib/github";
-import { buildGraph, createPhysics, projectRadii } from "../src/lib/project-graph";
+import { buildGraph, createPhysics, languageGroups, projectRadii } from "../src/lib/project-graph";
 import { THEMES } from "../src/lib/project-themes";
 
 const project = (id: string, commits = 10, releases = 0) => ({ id, commits, releases });
-const theme = (name: string, projects: string[]) => ({ name, why: "", projects });
+const group = (name: string, projects: string[]) => ({ name, projects });
 
 describe("projectRadii", () => {
 	test("more commits or more releases make a bigger node", () => {
@@ -26,22 +26,39 @@ describe("projectRadii", () => {
 describe("buildGraph", () => {
 	const graph = buildGraph(
 		[project("a"), project("b"), project("c")],
-		[theme("Shared", ["a", "b", "b", "a-draft"]), theme("Alone", ["c", "a-draft"])],
+		[group("Shared", ["a", "b", "b", "a-draft"]), group("Alone", ["c", "a-draft"])],
+		"topic",
 	);
 
-	test("only themes with two or more visible projects become nodes", () => {
-		expect(graph.nodes.filter((n) => n.kind === "theme").map((n) => n.id)).toEqual(["theme:Shared"]);
+	test("by default only groups with two or more visible projects become hubs", () => {
+		expect(graph.nodes.filter((n) => n.kind === "hub").map((n) => n.id)).toEqual(["topic:Shared"]);
 	});
 
 	test("links each visible project once", () => {
 		expect(graph.links).toEqual([
-			{ source: "a", target: "theme:Shared" },
-			{ source: "b", target: "theme:Shared" },
+			{ source: "a", target: "topic:Shared" },
+			{ source: "b", target: "topic:Shared" },
 		]);
 	});
 
-	test("a project without themes is still in the graph", () => {
+	test("a project without groups is still in the graph", () => {
 		expect(graph.nodes.some((n) => n.id === "c")).toBe(true);
+	});
+});
+
+describe("languageGroups", () => {
+	const groups = languageGroups([
+		{ id: "a", languages: ["Go", "Svelte", "Go"] },
+		{ id: "b", languages: ["Go"] },
+	]);
+
+	test("puts each project once under every language it uses", () => {
+		expect(groups).toEqual([group("Go", ["a", "b"]), group("Svelte", ["a"])]);
+	});
+
+	test("a language with a single project can still be a hub", () => {
+		const { nodes } = buildGraph([project("a"), project("b")], groups, "language", 1);
+		expect(nodes.filter((n) => n.kind === "hub").map((n) => n.id)).toEqual(["language:Go", "language:Svelte"]);
 	});
 });
 
@@ -77,27 +94,68 @@ describe("parseActivity", () => {
 });
 
 describe("createPhysics", () => {
-	const graph = buildGraph(
-		readdirSync(new URL("../src/content/projects", import.meta.url)).map((id, i) => project(id, (i * 61) % 400, i % 9)),
-		THEMES,
-	);
+	// The real projects, with the languages in their frontmatter.
+	const dir = new URL("../src/content/projects/", import.meta.url);
+	const projects = readdirSync(dir).map((id, i) => ({
+		...project(id, (i * 61) % 400, i % 9),
+		languages: readFileSync(new URL(`${id}/index.md`, dir), "utf8").match(/^languages: \[(.+)\]$/m)![1].split(", "),
+	}));
+	const graph = buildGraph(projects, THEMES, "topic");
+	const byLanguage = buildGraph(projects, languageGroups(projects), "language", 1);
+
+	function expectSettled({ bodies }: ReturnType<typeof createPhysics>, width: number, height: number) {
+		for (const b of bodies) {
+			expect(b.x).toBeGreaterThanOrEqual(b.radius - 1);
+			expect(b.x).toBeLessThanOrEqual(width - b.radius + 1);
+			expect(b.y).toBeGreaterThanOrEqual(b.radius - 1);
+			expect(b.y).toBeLessThanOrEqual(height - b.radius + 1);
+		}
+		const balls = bodies.filter((b) => b.kind === "project");
+		balls.forEach((a, i) => balls.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(a.radius + b.radius - 1)));
+	}
 
 	for (const [name, width, height] of [["wide", 1840, 860], ["desktop", 1080, 640], ["tablet", 700, 600], ["phone", 327, 620]] as const) {
-		test(`settles inside the stage without overlapping projects (${name})`, () => {
-			const { bodies, simulation } = createPhysics(graph, width, height);
-			simulation.tick(500);
-			for (const b of bodies) {
-				expect(b.x).toBeGreaterThanOrEqual(b.radius - 1);
-				expect(b.x).toBeLessThanOrEqual(width - b.radius + 1);
-				expect(b.y).toBeGreaterThanOrEqual(b.radius - 1);
-				expect(b.y).toBeLessThanOrEqual(height - b.radius + 1);
-			}
-			const projects = bodies.filter((b) => b.kind === "project");
-			projects.forEach((a, i) =>
-				projects.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(a.radius + b.radius - 1)),
-			);
+		test(`settles inside the stage without overlapping projects, by topic and after switching to language (${name})`, () => {
+			const physics = createPhysics(graph, width, height);
+			physics.simulation.tick(500);
+			expectSettled(physics, width, height);
+			physics.show(byLanguage);
+			physics.simulation.tick(500);
+			expectSettled(physics, width, height);
 		});
 	}
+
+	for (const [name, width, height] of [["wide", 1840, 860], ["laptop", 1360, 700], ["desktop", 1080, 640], ["phone", 358, 600]] as const) {
+		test(`the line to a language with one project doesn't run through another ball (${name})`, () => {
+			// Switching at different moments gives different layouts.
+			for (let ticks = 0; ticks <= 400; ticks += 20) {
+				const { bodies, links, simulation, show } = createPhysics(graph, width, height);
+				simulation.tick(ticks);
+				show(byLanguage);
+				simulation.tick(500);
+				for (const { source, target } of links.filter((l) => links.filter((m) => m.target === l.target).length === 1)) {
+					for (const other of bodies.filter((b) => b.kind === "project" && b !== source)) {
+						const [dx, dy] = [target.x - source.x, target.y - source.y];
+						const t = Math.min(1, Math.max(0, ((other.x - source.x) * dx + (other.y - source.y) * dy) / (dx * dx + dy * dy)));
+						const distance = Math.hypot(source.x + t * dx - other.x, source.y + t * dy - other.y);
+						expect({ ticks, line: target.id, through: distance < other.radius ? other.id : null }).toEqual({ ticks, line: target.id, through: null });
+					}
+				}
+			}
+		});
+	}
+
+	test("switching keeps the projects where they are and changes only the hubs and links", () => {
+		const { bodies, links, simulation, show } = createPhysics(graph, 1080, 640);
+		simulation.tick(300);
+		const places = () => bodies.filter((b) => b.kind === "project").map((b) => [b.id, b.x, b.y]);
+		const before = places();
+		show(byLanguage);
+		expect(places()).toEqual(before);
+		expect(bodies.filter((b) => b.kind === "hub").every((b) => b.id.startsWith("language:"))).toBe(true);
+		expect(links.length).toBe(byLanguage.links.length);
+		expect(links.every((l) => bodies.includes(l.source) && bodies.includes(l.target))).toBe(true);
+	});
 
 	test("a node thrown at the edge bounces back", () => {
 		const { bodies, simulation } = createPhysics(graph, 1080, 640);

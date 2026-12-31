@@ -18,6 +18,7 @@ Each project is a folder: `src/content/projects/<slug>/index.md`, plus its `logo
 | `summary` | yes | One sentence for the card |
 | `date` | yes | Release date, e.g. `"Mar 12 2026"`; the "All projects" list sorts by it |
 | `tags` | yes | List of strings, shown as tags |
+| `languages` | yes | What the code is written in, main language first, e.g. `[Go, Svelte]`; connects the project in the graph by language |
 | `draft` | no | `true` hides it everywhere |
 | `featured` | no | Position among the featured projects (`1` first). Featured projects lead `/projects` and fill the home section; leave it out for the rest |
 | `repoUrl` | no | GitHub repo; enables stars and forks and the GitHub link |
@@ -39,6 +40,7 @@ title: "Tesdash"
 summary: "Self-hosted static dashboard for Tesla's in-car browser"
 date: "Mar 12 2026"
 tags: [Astro, Svelte, Docker]
+languages: [Astro, TypeScript]
 repoUrl: https://github.com/crstian19/tesdash
 demoUrl: https://tesda.sh
 icon: 'icon-[simple-icons--tesla]'
@@ -65,7 +67,7 @@ The script (`scripts/project-logo.ts`) removes the background (flood fill from t
 
 ### The graph on /projects/graph
 
-Projects are connected by hand, not by their tags. `src/lib/project-themes.ts` lists the themes: a name, one sentence with what its projects have in common, and their slugs. Add every new project to the themes it fits; the tests (and so the build) fail while a project has none.
+The switch at the top connects the projects by topic or by language (`?by=language`). Languages come from `languages` in the frontmatter. Topics are picked by hand, not taken from the tags: `src/lib/project-themes.ts` lists the themes: a name, one sentence with what its projects have in common, and their slugs. Add every new project to the themes it fits; the tests (and so the build) fail while a project has none.
 
 ### Stars, forks, pulls and downloads
 

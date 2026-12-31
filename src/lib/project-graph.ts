@@ -10,18 +10,18 @@ import {
 	type SimulationLinkDatum,
 	type SimulationNodeDatum,
 } from "d3-force";
-import type { Theme } from "./project-themes";
 
 /** A release is rarer than a commit, so it weighs as much as this many. */
 const RELEASE_WEIGHT = 5;
 const MIN_RADIUS = 24;
 const MAX_RADIUS = 66;
-const THEME_RADIUS = 5;
+const HUB_RADIUS = 5;
 
 type GraphProject = { id: string; commits: number; releases: number };
 
-export type GraphNode = { id: string; kind: "project" | "theme"; radius: number };
+export type GraphNode = { id: string; kind: "project" | "hub"; radius: number };
 export type GraphLink = { source: string; target: string };
+export type Graph = { nodes: GraphNode[]; links: GraphLink[] };
 
 /** Radius of each project, in px on a full-size stage: the area follows the activity. */
 export function projectRadii(projects: Pick<GraphProject, "commits" | "releases">[]) {
@@ -30,23 +30,36 @@ export function projectRadii(projects: Pick<GraphProject, "commits" | "releases"
 	return scores.map((score) => Math.round(MIN_RADIUS + (MAX_RADIUS - MIN_RADIUS) * Math.sqrt(score / max)));
 }
 
+/** Something projects have in common: a theme or a language. */
+export type Group = { name: string; projects: string[] };
+
+/** One group per language, with the projects written in it. */
+export function languageGroups(projects: { id: string; languages: string[] }[]): Group[] {
+	const groups = new Map<string, Set<string>>();
+	for (const { id, languages } of projects) {
+		for (const name of languages) groups.set(name, (groups.get(name) ?? new Set()).add(id));
+	}
+	return [...groups].map(([name, ids]) => ({ name, projects: [...ids] }));
+}
+
 /**
- * Projects joined through the themes they share (src/lib/project-themes.ts).
- * Each theme is a small node of its own. Themes with fewer than two of the
- * given projects (the rest can be drafts) are left out.
+ * Projects joined through the groups they share. Each group is a small node of
+ * its own (a hub), with id `<prefix>:<name>`: joining the projects directly
+ * would link every Go project with all the others. Groups with fewer than `min`
+ * of the given projects (the rest can be drafts) are left out.
  */
-export function buildGraph(projects: GraphProject[], themes: Theme[]): { nodes: GraphNode[]; links: GraphLink[] } {
+export function buildGraph(projects: GraphProject[], groups: Group[], prefix: string, min = 2): Graph {
 	const radii = projectRadii(projects);
 	const known = new Set(projects.map((p) => p.id));
-	const shared = themes
-		.map(({ name, projects }) => ({ id: `theme:${name}`, members: [...new Set(projects)].filter((id) => known.has(id)) }))
-		.filter(({ members }) => members.length > 1);
+	const hubs = groups
+		.map(({ name, projects }) => ({ id: `${prefix}:${name}`, members: [...new Set(projects)].filter((id) => known.has(id)) }))
+		.filter(({ members }) => members.length >= min);
 	return {
 		nodes: [
 			...projects.map(({ id }, i): GraphNode => ({ id, kind: "project", radius: radii[i] })),
-			...shared.map(({ id, members }): GraphNode => ({ id, kind: "theme", radius: THEME_RADIUS + members.length })),
+			...hubs.map(({ id, members }): GraphNode => ({ id, kind: "hub", radius: HUB_RADIUS + Math.min(6, members.length) })),
 		],
-		links: shared.flatMap(({ id, members }) => members.map((member) => ({ source: member, target: id }))),
+		links: hubs.flatMap(({ id, members }) => members.map((member) => ({ source: member, target: id }))),
 	};
 }
 
@@ -63,21 +76,18 @@ export const stageScale = (width: number, height: number) => Math.min(1.3, Math.
 
 /**
  * The simulation, stopped: call `tick()` once per 1/60 s. Everything starts in
- * the middle, so the first ticks spread it out. `resize()` fits it to a stage.
+ * the middle, so the first ticks spread it out. `resize()` fits it to a stage
+ * and `show()` changes the connections; `bodies` and `links` are always the
+ * current ones.
  */
-export function createPhysics(graph: { nodes: GraphNode[]; links: GraphLink[] }, width: number, height: number) {
-	const base = new Map(graph.nodes.map((n) => [n.id, n.radius]));
-	const bodies: Body[] = graph.nodes.map((node, i) => {
-		// Golden-angle spiral: a different spot for each node, and the same on every visit.
-		const angle = i * 2.39996;
-		const r = 6 * Math.sqrt(i);
-		return { ...node, x: width / 2 + r * Math.cos(angle), y: height / 2 + r * Math.sin(angle), vx: 0, vy: 0 };
-	});
-	const links = graph.links.map((link): SimulationLinkDatum<Body> => ({ ...link }));
+export function createPhysics(graph: Graph, width: number, height: number) {
+	const base = new Map<string, number>();
+	const bodies: Body[] = [];
+	const links: { source: Body; target: Body }[] = [];
 	const stage = { width, height };
 	let time = 0;
 
-	const link = forceLink<Body, SimulationLinkDatum<Body>>(links).id((n) => n.id);
+	const link = forceLink<Body, SimulationLinkDatum<Body>>();
 	const charge = forceManyBody<Body>();
 	const x = forceX<Body>();
 	const y = forceY<Body>();
@@ -128,7 +138,11 @@ export function createPhysics(graph: { nodes: GraphNode[]; links: GraphLink[] },
 		stage.width = nextWidth;
 		stage.height = nextHeight;
 		// Re-set the accessors: d3 caches their values per node.
-		link.distance((l) => (l.source as Body).radius + 64 * scale).strength(0.16);
+		// A hub with a single project stays right next to it, so no other ball fits in between and seems to be connected.
+		const degree = new Map<unknown, number>();
+		for (const { target } of links) degree.set(target, (degree.get(target) ?? 0) + 1);
+		const alone = (l: SimulationLinkDatum<Body>) => degree.get(l.target) === 1;
+		link.distance((l) => (l.source as Body).radius + (alone(l) ? 34 : 64) * scale).strength((l) => (alone(l) ? 0.9 : 0.16));
 		charge.strength((b) => (b.kind === "project" ? -(320 + b.radius * 9) : -260) * scale);
 		collide.radius((b) => b.radius + (b.kind === "project" ? 18 : 14) * scale);
 		// Pull harder along the short side, so the graph takes the stage's shape.
@@ -136,7 +150,42 @@ export function createPhysics(graph: { nodes: GraphNode[]; links: GraphLink[] },
 		x.x(nextWidth / 2).strength(0.045 / ratio);
 		y.y((nextHeight - LABEL) / 2).strength(0.045 * ratio);
 	}
-	resize(width, height);
 
-	return { bodies, links: links as unknown as { source: Body; target: Body }[], simulation, resize };
+	/** Switches to another graph: the nodes in both stay where they are, and new hubs come out from among their projects. */
+	function show(next: Graph) {
+		const current = new Map(bodies.map((b) => [b.id, b]));
+		base.clear();
+		for (const node of next.nodes) base.set(node.id, node.radius);
+
+		// A bit towards the middle, where there is more room than at the edges.
+		const inward = (position: number, size: number) => position + (size / 2 - position) * 0.3;
+		const nextBodies = next.nodes.map((node, i): Body => {
+			const existing = current.get(node.id);
+			if (existing) return existing;
+			const near = next.links.flatMap((l) => (l.target === node.id ? (current.get(l.source) ?? []) : []));
+			const mean = (of: (b: Body) => number, fallback: number) => (near.length ? near.reduce((sum, b) => sum + of(b), 0) / near.length : fallback);
+			// Golden-angle spiral: a different spot for each node, and the same on every visit.
+			const angle = i * 2.39996;
+			const r = 6 * Math.sqrt(i);
+			return {
+				...node,
+				x: inward(mean((b) => b.x, stage.width / 2), stage.width) + r * Math.cos(angle),
+				y: inward(mean((b) => b.y, stage.height / 2), stage.height) + r * Math.sin(angle),
+				vx: 0,
+				vy: 0,
+			};
+		});
+		bodies.splice(0, bodies.length, ...nextBodies);
+		const byId = new Map(bodies.map((b) => [b.id, b]));
+		links.splice(0, links.length, ...next.links.map((l) => ({ source: byId.get(l.source)!, target: byId.get(l.target)! })));
+
+		link.links([]); // the old links point at nodes that may be gone
+		simulation.nodes(bodies);
+		link.links(links);
+		resize(stage.width, stage.height);
+		simulation.alpha(1);
+	}
+	show(graph);
+
+	return { bodies, links, simulation, resize, show };
 }

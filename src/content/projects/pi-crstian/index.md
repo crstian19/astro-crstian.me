@@ -9,6 +9,7 @@ tags:
 - pi
 - Coding Agents
 - LLM
+languages: [TypeScript]
 repoUrl: https://github.com/crstian19/pi-crstian
 icon: 'icon-[ph--terminal-window-duotone]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.

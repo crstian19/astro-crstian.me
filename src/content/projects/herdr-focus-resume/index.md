@@ -9,6 +9,7 @@ tags:
 - Plugin
 - Coding Agents
 - Linux
+languages: [Go]
 repoUrl: https://github.com/crstian19/herdr-focus-resume
 icon: 'icon-[simple-icons--go]'
 # Fallback GitHub counts, refreshed from the API at build time and in the browser.
