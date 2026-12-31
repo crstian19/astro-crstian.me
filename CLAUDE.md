@@ -60,7 +60,7 @@ Every project card shows the project's own logo, grayscale at rest and in colour
 
 - `bun run logo <slug>`: takes the first image in `src/content/projects/<slug>/index.md` (the README logo), removes its background, trims it, writes `logo.webp` next to it and adds `logo: ./logo.webp` to the frontmatter.
 - `bun run logo <slug> <url|path>`: same, from a specific image.
-- `--disc` for a coloured disc on a light background (Storage Box exporter), `--keep-bg` for logos that need their own background to be readable (Tesdash: white lettering on black).
+- `--disc` for a coloured disc on a light background (Storage Box exporter), `--keep-bg` for logos that need their own background to be readable, `--outline` to cut out a white drawing on black and give it a dark outline (Tesdash's astronaut).
 
 Check the result on both themes before committing. The script is `scripts/project-logo.ts`.
 

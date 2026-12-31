@@ -5,6 +5,7 @@
  *   bun run logo <slug> <url|path>    # a specific image
  *   bun run logo <slug> --disc        # logo drawn as a coloured disc on a light background
  *   bun run logo <slug> --keep-bg     # keep the logo's own background, with rounded corners
+ *   bun run logo <slug> --outline     # cut out, then add a dark outline (white drawings on black)
  *
  * The background is made transparent, the logo is trimmed and centred on a
  * small square, and `logo: ./logo.webp` is added to the frontmatter if missing.
@@ -89,6 +90,30 @@ function floodBackground({ data, width, height }: Raw) {
 	}
 }
 
+/** Adds a dark outline around the drawing, so white parts show on a white card. */
+function addOutline({ data, width, height }: Raw) {
+	const r = Math.max(2, Math.round(Math.max(width, height) * 0.01));
+	const alpha = Uint8Array.from({ length: width * height }, (_, p) => data[p * 4 + 3]);
+	for (let y = 0; y < height; y++) {
+		for (let x = 0; x < width; x++) {
+			const p = y * width + x;
+			if (alpha[p] === 255) continue;
+			let near = 0;
+			for (let dy = -r; dy <= r; dy++) {
+				for (let dx = -r; dx <= r; dx++) {
+					if (x + dx < 0 || x + dx >= width || y + dy < 0 || y + dy >= height || Math.hypot(dx, dy) > r) continue;
+					near = Math.max(near, alpha[p + dy * width + dx]);
+				}
+			}
+			if (!near) continue;
+			// The drawing's own edge pixels are blended over the outline.
+			const own = alpha[p] / 255;
+			for (let k = 0; k < 3; k++) data[p * 4 + k] = Math.round(data[p * 4 + k] * own + 17 * (1 - own));
+			data[p * 4 + 3] = near;
+		}
+	}
+}
+
 /** Rounds the corners of the whole image, keeping its background. */
 function roundCorners({ data, width, height }: Raw) {
 	const r = Math.min(width, height) * 0.12;
@@ -137,8 +162,9 @@ async function main() {
 	const args = process.argv.slice(2);
 	const isDisc = args.includes("--disc");
 	const keepBg = args.includes("--keep-bg");
+	const outline = args.includes("--outline");
 	const [slug, explicitSource] = args.filter((a) => !a.startsWith("--"));
-	if (!slug) fail("Usage: bun run logo <slug> [url|path] [--disc | --keep-bg]");
+	if (!slug) fail("Usage: bun run logo <slug> [url|path] [--disc | --keep-bg | --outline]");
 
 	const dir = join("src/content/projects", slug);
 	const mdPath = join(dir, "index.md");
@@ -157,6 +183,7 @@ async function main() {
 	if (isDisc) cutDisc(image);
 	else if (keepBg) roundCorners(image);
 	else floodBackground(image);
+	if (outline) addOutline(image);
 
 	const out = join(dir, "logo.webp");
 	await sharp(image.data, { raw: { width: image.width, height: image.height, channels: 4 } })

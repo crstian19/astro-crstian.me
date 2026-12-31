@@ -61,9 +61,10 @@ bun run logo <slug>                 # first image in the project's index.md
 bun run logo <slug> <url|path>      # a specific image
 bun run logo <slug> --disc          # coloured disc on a light background
 bun run logo <slug> --keep-bg       # keep the logo's own background, rounded corners
+bun run logo <slug> --outline       # cut it out and add a dark outline (white drawings on black)
 ```
 
-The script (`scripts/project-logo.ts`) removes the background (flood fill from the corners), trims and centres the logo on a 192 px square, writes `logo.webp` and adds `logo: ./logo.webp` to the frontmatter if it is missing. Use `--keep-bg` when the logo needs its background to stay readable (white lettering on black, like Tesdash). Check the card in both themes before committing.
+The script (`scripts/project-logo.ts`) removes the background (flood fill from the corners), trims and centres the logo on a 192 px square, writes `logo.webp` and adds `logo: ./logo.webp` to the frontmatter if it is missing. Use `--keep-bg` when the logo needs its background to stay readable (white lettering on black). Tesdash uses the astronaut from its app icon (`public/android-chrome-512x512.png` in its repo) with `--outline`. In the graph each logo is scaled and centred by its drawing (`src/lib/logo-fit.ts`), so files don't need the same margins. Check the card in both themes before committing.
 
 ### The graph on /projects/graph
 

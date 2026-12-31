@@ -11,7 +11,7 @@
  * hubs are decoration (each link names its topics and languages).
  */
 import type { CollectionEntry } from "astro:content";
-import type { CardLogo } from "@lib/logos";
+import { type CardLogo, logoFits } from "@lib/logos";
 import { buildGraph, languageGroups } from "@lib/project-graph";
 import { THEMES } from "@lib/project-themes";
 
@@ -27,6 +27,7 @@ const graphs = {
   // One project is enough here: every project is written in something.
   language: buildGraph(nodes, languages, "language", 1),
 };
+const fits = await logoFits(projects);
 const modes = Object.entries(graphs);
 const projectNodes = graphs.topic.nodes.filter((node) => node.kind === "project");
 const hubs = new Map<string, { name: string; about: string }>([
@@ -82,6 +83,7 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
       projectNodes.map((node) => {
         const project = byId.get(node.id)!;
         const { data, cardLogo } = project;
+        const fit = fits.get(project.id);
         const stats = activity(data);
         const label = [stats ? `${data.title}: ${stats}` : data.title, ...hubsOf(project.id)].join(". ");
         return (
@@ -91,14 +93,15 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
                 <img
                   src={cardLogo?.src ?? data.logo.src}
                   srcset={cardLogo?.srcset}
-                  sizes={`${Math.round(node.radius * 1.25)}px`}
+                  sizes={`${Math.round(node.radius * fit!.size)}px`}
+                  style={`--size: ${fit!.size.toFixed(3)}; --x: ${fit!.x.toFixed(3)}; --y: ${fit!.y.toFixed(3)}`}
                   width={cardLogo?.width ?? data.logo.width}
                   height={cardLogo?.height ?? data.logo.height}
                   alt=""
                   loading="lazy"
                   decoding="async"
                   draggable="false"
-                  class="project-logo"
+                  class:list={["project-logo", fit!.round && "round"]}
                 />
               ) : (
                 <span class:list={[data.icon, "project-icon"]} />
@@ -265,14 +268,24 @@ const activity = ({ commits, releases }: { commits: number; releases: number }) 
     outline: 2px solid oklch(var(--ring));
     outline-offset: 3px;
   }
-  .ball img,
-  .project-icon {
-    width: 62%;
-    height: 62%;
-    object-fit: contain;
+  /* Sized and centred by its drawing, not by its file (src/lib/logo-fit.ts). */
+  .ball img {
+    position: absolute;
+    width: calc(var(--r) * var(--size));
+    height: calc(var(--r) * var(--size));
+    max-width: none;
+    left: 50%;
+    top: 50%;
+    translate: calc(-50% + var(--r) * var(--x)) calc(-50% + var(--r) * var(--y));
     pointer-events: none;
   }
+  .ball img.round {
+    border-radius: 50%;
+  }
   .project-icon {
+    width: 58%;
+    height: 58%;
+    pointer-events: none;
     color: oklch(var(--muted-foreground));
   }
   .lit .project-icon {
