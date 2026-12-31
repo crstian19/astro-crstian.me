@@ -21,7 +21,7 @@ const { title, description, stars = true, twinkle = false } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" class="dark" data-built={Date.now()} data-stars={stars ? undefined : "off"} data-twinkle={twinkle ? "on" : undefined}>
+<html lang="en" class="dark" data-built={Date.now()} data-stars={stars ? undefined : "off"} data-hide-stars data-twinkle={twinkle ? "on" : undefined}>
   <head>
     <BaseHead title={`${title} | ${SITE.TITLE}`} description={description} />
     <script defer src="https://umami.crstian.me/script.js" data-website-id="69d68ece-9d7a-49fe-a40b-a1f2d9d20a0a"></script>

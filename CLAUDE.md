@@ -81,7 +81,7 @@ Class-based dark mode on `<html>`, three states (light / dark / system) persiste
 
 ### Stars
 
-The stars button in the header (`StarsToggle.astro`) hides the sky's stars on every page: `src/scripts/stars.js`, inlined in the `<head>`, keeps the choice in `localStorage.stars` and sets `<html data-hide-stars>`. Pages that never have stars use `<PageLayout stars={false}>` (`data-stars="off"`) and don't show the button.
+The sky's stars are off by default on every page: `<PageLayout>` renders `<html data-hide-stars>`, so they stay off without JavaScript. The stars button in the header (`StarsToggle.astro`) turns them on and off on every page: `src/scripts/stars.js`, inlined in the `<head>`, keeps the choice in `localStorage.stars` (`'on'` when shown, key removed when hidden, so a missing key means hidden) and sets `<html data-hide-stars>`. When storage throws the stars stay hidden and the button only works for the current page view. The home page's twinkle (`data-twinkle="on"`) only applies when the stars are on. Pages that never have stars use `<PageLayout stars={false}>` (`data-stars="off"`) and don't show the button.
 
 ### External Services
 
